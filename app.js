@@ -27,38 +27,43 @@ function home(){catsBar('all');
  const by=(k,n)=>P.filter(p=>p.c===k).slice(0,n||14);
  const sec=(k,t,sub,cls)=>{const l=by(k);if(!l.length)return '';return th(k,t,sub,cls==='grid'?`<div class="grid stag">${l.slice(0,10).map(card).join('')}</div>`:row(l,cls))};
  const tiles=CATS.slice(1).map(([k,n],i)=>`<a href="#/c/${k}" class="tile tl-${k} rv"><span>${['👟','🏠','🎧','🩺','🧸','🚗','✨'][i]}</span><b>${n}</b></a>`).join('');
- const fl=P.filter(p=>p.s&&p.img&&p.img[0]).slice(0,5).map((p,i)=>`<a class="fp f${i}" href="#/p/${p.id}"><img src="${p.img[0]}" alt="" loading="lazy" decoding="async"></a>`).join('');
+ const fl=`<div class="orbit">${CATS.slice(1).map(([k,n],i)=>{const p=P.find(x=>x.c===k&&x.img&&x.img[0]);return p?`<a class="ob" style="--i:${i}" href="#/c/${k}" aria-label="${n}"><img src="${p.img[0]}" alt="" loading="lazy" decoding="async"><em>${n}</em></a>`:''}).join('')}</div>`;
+ const hot=P.filter(p=>p.s).map(p=>({p,o:Math.round((1-p.s/p.p)*100)})).sort((a,b)=>b.o-a.o).slice(0,10).map(x=>x.p);const maxOff=hot.length?Math.round((1-hot[0].s/hot[0].p)*100):0;
+ const promos=`<div class="promos"><div class="pm pm1 rv"><div class="coins"><i>💵</i><i>💵</i><i>💵</i></div><b>الدفع عند الاستلام</b><span>ادفع للمندوب لما الطلب يوصلك</span></div><div class="pm pm2 rv"><svg class="truck" viewBox="0 0 120 56"><rect x="4" y="10" width="68" height="30" rx="4" fill="#fff"/><path d="M72 18h24l14 14v8H72z" fill="#e20f27"/><circle cx="28" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="92" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/></svg><b>شحن مجاني</b><span>على منتجات لافكسا للتوفير</span></div><div class="pm pm3 rv"><div class="lens">🔍</div><b>معاينة قبل الاستلام</b><span>افتح الطلب وشوفه وانت مرتاح</span></div></div>`;
+ const hotS=hot.length?`<section class="th th-hot"><div class="art" aria-hidden="true"><i class="fire f1"></i><i class="fire f2"></i><i class="fire f3"></i></div><div class="sec"><div class="bn rv"><h2>🔥 أقوى الخصومات</h2><p>خصم يصل إلى ${maxOff}% على منتجات مختارة</p></div>${row(hot,'bob')}</div></section>`:'';
+ const ban=`<div class="mqb"><div class="mqt"><span>✦ شحن مجاني على لافكسا للتوفير</span><span>✦ الدفع عند الاستلام</span><span>✦ معاينة المنتج قبل الاستلام</span><span>✦ أسعار مميزة كل يوم</span><span>✦ شحن مجاني على لافكسا للتوفير</span><span>✦ الدفع عند الاستلام</span><span>✦ معاينة المنتج قبل الاستلام</span><span>✦ أسعار مميزة كل يوم</span></div></div>`;
  const steps=['اختار منتجك','ابعت الطلب على واتساب','بنأكد معاك','استلم وعاين وادفع'].map((s,i)=>`<div class="stp rv"><em>${i+1}</em><span>${s}</span></div>`).join('<i class="lnk"></i>');
  app.innerHTML=`<section class="hero"><div class="beam b1"></div><div class="beam b2"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid3d"></div><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><i class="pt p6"></i>${fl}
  <div class="word"><span>L</span><span>A</span><span>V</span><span>X</span><span>A</span></div><h1>كل احتياجاتك في مكان واحد</h1><p>أسعار مميزة · دفع عند الاستلام · معاينة قبل الاستلام</p><a class="btn" href="#/c/all">تسوق الآن</a></section>
- <div class="trust"><div class="rv"><i>💵</i>الدفع عند الاستلام</div><div class="rv"><i>🔍</i>معاينة المنتج قبل الاستلام</div><div class="rv"><i>🚚</i>شحن مجاني على لافكسا للتوفير</div><div class="rv"><i>💬</i>دعم واتساب سريع</div></div>
+ ${promos}
  <section class="sec"><h2 class="rv">تسوق حسب القسم</h2><div class="tiles">${tiles}</div></section>
- <section class="sec offers"><h2 class="rv">🔥 أحدث العروض</h2>${row(P.filter(p=>p.s).slice(0,16),'auto')}</section>
- ${sec('shoes','الأحذية','خطوة أسرع وأريح كل يوم','grid')}${sec('home','أدوات منزلية','بيتك أحلى وأسهل','auto rev')}${sec('acc','إكسسوارات وإلكترونيات','تكنولوجيا في إيدك','bob')}${sec('kids','الأطفال','لعب وتعليم وفرحة','wave')}${sec('med','منتجات طبية ورياضية','صحتك أولا','glow')}${sec('cars','السيارات','عربيتك تستاهل الأفضل','auto slow')}${sec('care','العناية والتجميل','لمسة جمال كل يوم','shim')}
+ ${hotS}<section class="sec offers"><h2 class="rv">🔥 أحدث العروض</h2>${row(P.filter(p=>p.s).slice(0,16),'auto')}</section>
+ ${ban}${sec('shoes','الأحذية','خطوة أسرع وأريح كل يوم','grid')}${sec('home','أدوات منزلية','بيتك أحلى وأسهل','auto rev')}${sec('acc','إكسسوارات وإلكترونيات','تكنولوجيا في إيدك','bob')}${sec('kids','الأطفال','لعب وتعليم وفرحة','wave')}${sec('med','منتجات طبية ورياضية','صحتك أولا','glow')}${sec('cars','السيارات','عربيتك تستاهل الأفضل','auto slow')}${sec('care','العناية والتجميل','لمسة جمال كل يوم','shim')}
  <section class="sec how"><h2 class="rv">إزاي تطلب؟</h2><div class="stps">${steps}</div></section>`;
  reveal()}
 function list(k,q){catsBar(k);let l=P;if(k&&k!=='all')l=l.filter(p=>p.c===k);if(q)l=l.filter(p=>p.n.toLowerCase().includes(q.toLowerCase()));
  app.innerHTML=`<section class="sec"><h2>${q?'نتائج البحث: '+esc(q):(CATS.find(c=>c[0]===k)||[0,'المنتجات'])[1]} (${l.length})</h2>${l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<div class="empty">لا توجد منتجات</div>'}</section>`;reveal();scrollTo(0,0)}
 function product(id){const p=P.find(x=>x.id===id);if(!p){location.hash='#/';return}catsBar(p.c);let sel=p.o.map(()=>0),qty=1,cur=(p.o[0]&&p.o[0].imgs[0])||p.img[0];if(!p.img.includes(cur))p.img.push(cur);
  const off=p.s?Math.round((1-p.s/p.p)*100):0;
- const render=()=>{app.innerHTML=`<div class="pg"><div class="gal"><div class="main"><img id="mi" src="${cur}" alt=""></div><div class="thumbs">${p.img.map(i=>`<img src="${i}" class="${i===cur?'on':''}" data-i="${i}">`).join('')}</div></div>
+ const rel=P.filter(x=>x.c===p.c&&x.id!==p.id).slice(0,10);const relH=rel.length?`<section class="sec relw"><h2>منتجات مشابهة</h2><div class="row"><div class="trk">${rel.map(card).join('').split('card rv').join('card')}</div></div></section>`:'';
+ const render=()=>{const rel=relH;app.innerHTML=`<div class="pg"><div class="gal"><div class="main"><img id="mi" src="${cur}" alt=""></div><div class="thumbs">${p.img.map(i=>`<img src="${i}" class="${i===cur?'on':''}" data-i="${i}">`).join('')}</div></div>
  <div><h1>${esc(p.n)}</h1><div class="pr" style="margin:10px 0"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s><span class="off" style="position:static">-${off}%</span>`:''}</div>
  ${p.o.map((o,i)=>`<div class="opt"><h4>${esc(o.name)}</h4><div class="chips">${o.values.map((v,j)=>`<button data-o="${i}" data-v="${j}" class="${sel[i]===j?'on':''}">${esc(v)}</button>`).join('')}</div></div>`).join('')}
  <div class="opt"><h4>الكمية</h4><div class="qty"><button id="mn">−</button><b id="qn">${qty}</b><button id="pl">+</button></div></div>
  <div class="acts"><button class="btn" id="add">أضف إلى السلة 🛒</button><button class="btn2" id="buy">اطلب الآن</button></div>
- <div class="perks"><div>💵 الدفع عند الاستلام</div><div>🔍 معاينة المنتج قبل الاستلام وإرجاعه للمندوب إن لم يعجبك</div><div>🚚 ${p.free?'شحن مجاني':'التوصيل خلال 3 إلى 5 أيام'}</div></div></div></div>`;
+ <div class="perks"><div>💵 الدفع عند الاستلام</div><div>🔍 معاينة المنتج قبل الاستلام وإرجاعه للمندوب إن لم يعجبك</div><div>🚚 ${p.free?'شحن مجاني':'التوصيل خلال 3 إلى 5 أيام'}</div></div></div></div>${rel}<div class="sbar"><div class="pr"><b>${fmt(price(p))}</b></div><button class="btn" id="sbuy">اطلب الآن</button></div>`;
  document.querySelectorAll('.thumbs img').forEach(e=>e.onclick=()=>{cur=e.dataset.i;render()});
  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{const i=+b.dataset.o,j=+b.dataset.v;sel[i]=j;const im=p.o[i].imgs[j];if(im){cur=im;if(!p.img.includes(im))p.img.push(im)}render()});
  $('#mn').onclick=()=>{qty=Math.max(1,qty-1);$('#qn').textContent=qty};$('#pl').onclick=()=>{qty++;$('#qn').textContent=qty};
  const put=()=>{const opts=p.o.map((o,i)=>o.name+': '+o.values[sel[i]]).join(' | ');const k=p.id+'|'+opts;const ex=cart.find(c=>c.k===k);if(ex)ex.q+=qty;else cart.push({k,id:p.id,n:p.n,opts,price:price(p),img:cur,q:qty,free:p.free});save()};
- $('#add').onclick=()=>{put();toast('تمت الإضافة للسلة ✅')};$('#buy').onclick=()=>{put();openCart()}};
- render();scrollTo(0,0)}
+ $('#add').onclick=()=>{put();toast('تمت الإضافة للسلة ✅')};$('#buy').onclick=()=>{put();openCart()};$('#sbuy').onclick=()=>{put();openCart()}};
+ render();reveal();scrollTo(0,0)}
 function openCart(){$('#drawer').classList.add('open');drawCart()}
 function drawCart(step){const b=$('#dbody');
  if(!cart.length){b.innerHTML='<div class="empty">السلة فارغة</div>';return}
  const sub=cart.reduce((a,i)=>a+i.price*i.q,0),allFree=cart.every(i=>i.free);
  b.innerHTML=cart.map((i,x)=>`<div class="ci"><img src="${i.img}"><div><b>${esc(i.n)}</b><br><small>${esc(i.opts)}</small><br>${fmt(i.price)} × ${i.q}</div><button data-x="${x}" class="rm">🗑</button></div>`).join('')+
- `<div class="sum"><span>المجموع</span><span>${fmt(sub)}</span></div><p class="small">${allFree?'الشحن مجاني 🚚':'سيتم تأكيد تكلفة الشحن مع خدمة العملاء قبل التوصيل'}</p>
+ `<div class="sum"><span>المجموع</span><span>${fmt(sub)}</span></div><p class="small">💵 الدفع عند الاستلام · 🔍 معاينة قبل الاستلام<br>${allFree?'الشحن مجاني 🚚':'سيتم تأكيد تكلفة الشحن مع خدمة العملاء قبل التوصيل'}</p>
  <div class="form"><input id="fn" placeholder="الاسم بالكامل"><input id="fp" type="tel" placeholder="رقم الموبايل"><input id="fg" placeholder="المحافظة"><textarea id="fa" rows="2" placeholder="العنوان بالتفصيل"></textarea></div>
  <button class="wab" id="send">إرسال الطلب عبر واتساب 💬</button>`;
  b.querySelectorAll('.rm').forEach(e=>e.onclick=()=>{cart.splice(+e.dataset.x,1);save();drawCart()});
@@ -68,7 +73,7 @@ function drawCart(step){const b=$('#dbody');
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');cart=[];save();b.innerHTML='<div class="done"><h3>تم تجهيز طلبك ✅</h3><p>اضغط إرسال في واتساب لتأكيد الطلب وسنتواصل معك فورا.</p></div>'}}
 $('#cartBtn').onclick=openCart;$('#closeD').onclick=()=>$('#drawer').classList.remove('open');$('#drawer').onclick=e=>{if(e.target.id==='drawer')e.target.classList.remove('open')};
 let st;$('#q').oninput=e=>{clearTimeout(st);st=setTimeout(()=>{const v=e.target.value.trim();location.hash=v?'#/s/'+encodeURIComponent(v):'#/'},250)};
-function route(){const h=location.hash.replace('#/','').split('/');document.title='لافكسا | LAVXA';
+function route(){const h=location.hash.replace('#/','').split('/');document.body.classList.toggle('onp',h[0]==='p');document.title='لافكسا | LAVXA';
  if(h[0]==='p')product(h[1]);else if(h[0]==='c')list(h[1]);else if(h[0]==='s')list('all',decodeURIComponent(h[1]||''));else home()}
 function boot(){route();addEventListener('hashchange',route)}
 async function load(){

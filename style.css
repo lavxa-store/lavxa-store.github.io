@@ -158,3 +158,29 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{fon
 .js .th .bn.rv{transform:translateX(40px)}.js .th .bn.rv.in{transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .rv{opacity:1!important;transform:none!important}}
 @media(max-width:760px){.hero{padding-top:118px}.f0{top:4%}.f1{top:5%}}
+/* v3: promos, hot, banner, product page */
+.promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:1200px;margin:18px auto 0;padding:0 14px}
+.pm{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px;color:#fff;min-height:132px;display:flex;flex-direction:column;justify-content:center;gap:4px;background-size:220% 220%;animation:gr 7s ease infinite}
+.pm b{font-size:22px;font-weight:900;position:relative;z-index:2}.pm span{opacity:.9;font-weight:600;position:relative;z-index:2}
+.pm1{background-image:linear-gradient(120deg,#e20f27,#8a0015,#ff4458)}.pm2{background-image:linear-gradient(120deg,#111,#3a3a40,#111)}.pm3{background-image:linear-gradient(120deg,#f59e0b,#b45309,#fbbf24)}
+.coins i{position:absolute;font-style:normal;font-size:26px;left:12%;bottom:-30px;animation:rise 5s ease-in infinite;opacity:.8}.coins i:nth-child(2){left:40%;animation-delay:-2s}.coins i:nth-child(3){left:70%;animation-delay:-3.5s}
+.truck{position:absolute;width:76px;left:14px;top:14px;animation:tk 5s ease-in-out infinite;z-index:1}@keyframes tk{0%{transform:translateX(-90px)}50%{transform:translateX(70px)}100%{transform:translateX(-90px)}}
+.lens{position:absolute;left:18px;top:12px;font-size:36px;animation:lens 4s ease-in-out infinite}@keyframes lens{25%{transform:translate(40px,10px) scale(1.3)}50%{transform:translate(80px,0) rotate(20deg)}75%{transform:translate(30px,16px)}}
+.th-hot{background:linear-gradient(135deg,#7a0010,#e20f27 55%,#ff7a18);color:#fff;margin-top:22px}.th-hot .card{color:var(--t)}
+.fire{position:absolute;bottom:-30px;width:70px;height:110px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(#ffd54f,#ff7a18 60%,transparent 70%);filter:blur(10px);opacity:.55;animation:fr 3s ease-in-out infinite}.f1{left:8%}.th-hot .f2{left:48%;animation-delay:-1s}.th-hot .f3{left:86%;animation-delay:-2s}@keyframes fr{50%{transform:translateY(-26px) scale(1.3)}}
+.th-hot .off{animation:pulse2 1.6s infinite}
+.mqb{background:linear-gradient(90deg,#0a0a0a,#e20f27,#0a0a0a);color:#fff;overflow:hidden;white-space:nowrap;padding:14px 0;margin:18px 0;font-weight:900;font-size:20px}
+.mqt{display:inline-flex;gap:50px;animation:mq 22s linear infinite}
+.sbar{display:none}
+@media(max-width:760px){.onp .sbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:70;background:#fff;box-shadow:0 -6px 24px #0003;padding:10px 16px;justify-content:space-between;align-items:center;animation:sl2 .4s}.onp{padding-bottom:78px}.onp .wa{bottom:92px}.sbar .btn{padding:11px 28px}}
+@keyframes sl2{from{transform:translateY(100%)}}
+.gal .main img{animation:fin .5s}@keyframes fin{from{opacity:0;transform:scale(1.06)}}
+.relw{padding-bottom:30px}
+/* v3 orbit of categories */
+.hero{padding-top:70px;min-height:470px}
+.orbit{position:absolute;left:50%;top:128px;width:0;height:0;z-index:1;--r:132px;--s:46px}
+.ob{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:14px;overflow:hidden;border:2px solid #fff4;box-shadow:0 8px 22px #000a,0 0 18px #e20f2766;background:#222;animation:orb 28s linear infinite;animation-delay:calc(var(--i)*-4s)}
+.ob img{width:100%;height:100%;object-fit:cover}.ob em{display:none}
+@keyframes orb{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+@media(min-width:760px){.hero{min-height:560px;padding-top:110px}.orbit{top:190px;--r:330px;--s:104px}.ob{border-radius:22px}.ob em{display:block;position:absolute;bottom:0;left:0;right:0;background:#000b;color:#fff;font-style:normal;font-size:12px;font-weight:700;padding:3px 2px;text-align:center}}
+@media(max-width:760px){.hero{padding-top:70px}.f0,.f1{top:auto}}
