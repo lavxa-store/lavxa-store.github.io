@@ -94,6 +94,26 @@ const has=(n,re)=>re.test(n);
 const H=[];
 H.push(async(o,n)=>{if(!has(n,/^(مساعده|ساعدني|help|ايه اللي تقدر|تقدر تعمل ايه|اوامر|ازاي استخدمك|بتعمل ايه)|تقدر تعمل ايه|اعمل ايه معاك/))return false;
  say('أنا مساعد لافكسا. قولي اللي عايزه بكلامك العادي، وأنا بنفذ ويسألني لو ناقص حاجة. أمثلة:<ul><li>ضيف منتج</li><li>سعر برادو بقى 650</li><li>خصم 20% على قسم الأحذية لمدة 3 أيام</li><li>مخزون DID03 بقى 40 / زوّد مخزون برادو 10</li><li>اخفي المنتج X / اظهره / امسح X</li><li>ضيف قسم "العطور" (وابعت صورته)</li><li>انقل المنتجات اللي فيها "كوتشي" لقسم الأحذية</li><li>اعمل كوبون RAMADAN خصم 10% أقل طلب 300</li><li>طلب 1007 اتشحن / الغي طلب 1008 / الطلبات الجديدة</li><li>كام طلب النهارده؟ / مبيعات الأسبوع / مخزون قليل</li><li>نسبة عمولة المسوقين 12% / ادفع للمسوق سارة</li><li>غيّر لون المتجر لأزرق / غيّر شريط الإعلانات: شحن مجاني | دفع عند الاستلام</li><li>غيّر عنوان الصفحة الرئيسية / حط بانر / غيّر اللوجو (ابعت الصورة بـ 📎)</li><li>ضيف صفحة "سياسة الاسترجاع": ...</li><li>تراجع (يرجّع آخر حاجة اتعملت)</li></ul>أي حاجة مش قادر أعملها هقولك وتبعتلنا رسالة.')});
+/* ---------- Safka supplier ---------- */
+const rpc=(f,b)=>api('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(b||{})});
+function sfShow(res,q){const it=(res&&res.items)||[];if(!it.length){say('مالقيتش منتجات في صفقة'+(q?' باسم "'+esc(q)+'"':'')+'. جرّب كلمة تانية.');return}
+ say('لقيت '+(res.total||it.length)+' منتج في صفقة'+(q?' عن "'+esc(q)+'"':'')+' (بعرض أول '+it.length+'):');
+ it.forEach(x=>{const m=String(x.note||'').match(/المقترح\s*(\d+)/);const sug=m?+m[1]:null;
+  const d=add('bot','<div style="display:flex;gap:10px;align-items:center">'+(x.image?'<img src="'+esc(x.image)+'" style="width:64px;height:64px;object-fit:cover;border-radius:10px">':'')+'<div><b>'+esc(x.name)+'</b><br>سعر صفقة: '+money(x.cost)+' · مخزون: '+x.stock+(x.active?'':' · <span style="color:#b00">موقوف</span>')+(sug?'<br><small>سعر البيع المقترح عندهم: '+money(sug)+'</small>':'')+(x.imported?'<br><small>✅ مستورد قبل كده</small>':'')+'</div></div>');
+  if(!x.imported&&x.active&&x.stock>0){const b=document.createElement('button');b.className='ab';b.textContent='➕ استورد';b.onclick=()=>{ctx.sf={id:x.id,name:x.name,cost:x.cost,sug};say('تمام: <b>'+esc(x.name)+'</b>. اكتب <b>هامش ربحك بالجنيه</b> (يتضاف على سعر صفقة '+money(x.cost)+')'+(sug?' أو قول "المقترح" وأحط '+money(sug)+' زي ما صفقة موصية.':'.'))};d.appendChild(b)}})}
+async function sfCat(cat){const s=ctx.sf;ctx.sf=null;const r=await rpc('safka_import',{p_id:s.id,p_margin:s.margin,p_cat:cat});
+ if(r&&r.err){say(r.err==='already'?'المنتج ده مستورد قبل كده.':'⚠️ صفقة مردتش ('+esc(r.err)+'). جرّب بعد شوية.');return}
+ const u=getU();u.push({label:'استيراد '+s.name,inv:[{m:'DELETE',p:'/rest/v1/products?id=eq.'+r.id}],at:Date.now()});putU(u);await refresh();
+ say('✅ اتضاف في المتجر: <b>'+esc(r.name)+'</b><br>سعر البيع عندك: <b>'+money(r.price)+'</b> · المخزون: '+r.stock+' (بيتحدّث تلقائي من صفقة كل 20 دقيقة، ولو خلص أو اتوقف عندهم بيتخفي لوحده).<br><small>تقدر تقولي "تراجع" لو عايز تشيله.</small>')}
+H.unshift(async(o,n)=>{if(!ctx.sf||ctx.sf.margin!=null)return false;
+ let m=null;if(/^(المقترح|مقترح|زي المقترح|زيهم)/.test(n)&&ctx.sf.sug)m=ctx.sf.sug-ctx.sf.cost;else{const x=n.match(/^\D{0,12}(\d+(?:\.\d+)?)\D{0,12}$/);if(x)m=+x[1]}
+ if(m==null||!(m>=0)){if(/^(الغ|لا|خلاص|سيب)/.test(n)){ctx.sf=null;say('تمام، ملغي.');return}return false}
+ ctx.sf.margin=m;say('هامش '+money(m)+' → سعر البيع <b>'+money(ctx.sf.cost+m)+'</b>. يتحط في أنهي قسم؟');btns(cats().map(c=>[c[1],()=>run(()=>sfCat(c[0]))]))});
+H.unshift(async(o,n)=>{if(!has(n,/(صفق[هة]|safka|سافكا)/))return false;
+ if(has(n,/(حدث|زامن|مزامن|تحديث|حدّث|شيك|راجع).*(مخزون|منتجات|صفق|كل)|مزامنه/)){say('⏳ بحدّث المخزون من صفقة...');const r=await rpc('safka_sync');await refresh();say('تمام ✅ راجعت '+(r.checked||0)+' منتج مستورد: اتغيّر '+(r.changed||0)+'، واتخفى/وقف '+(r.hidden||0)+'.<br><small>التحديث بيحصل لوحده كل 20 دقيقة.</small>');return}
+ const m=o.match(/(?:صفق[ةه]|safka|سافكا)\s*(.*)$/i);let q=((m&&m[1])||'').replace(/(?:^|\s)(عن|على|اسمه|اسمها|بتاع|بتاعه|منتج|منتجات|دور|ابحث|وريني|اعرض|استورد|هات|جيب|فيها|عندهم)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+ if(!q){const pre=o.replace(/(?:صفق[ةه]|safka|سافكا).*$/i,'');const q2=pre.replace(/(استورد|ضيف|اضف|هات|جيب|دور|ابحث|وريني|اعرض|منتجات|منتج|من|عن|على|في|لي|ل)/g,' ').replace(/\s+/g,' ').trim();if(q2.length>1)q=q2}
+ say('⏳ بدوّر في صفقة'+(q?' عن "'+esc(q)+'"':'')+'...');const r=await rpc('safka_search',{p_q:q,p_page:1});if(r&&r.err){say('⚠️ مقدرتش أوصل لصفقة دلوقتي ('+esc(r.err)+'). جرّب بعد شوية، ولو استمر ابعتلنا.');return}sfShow(r,q)});
 H.push(async(o,n)=>{if(!has(n,/^(تراجع|رجع اخر|ارجع في اخر|الغي اخر|undo)/))return false;await doUndo()});
 H.push(async(o,n)=>{if(!has(n,/(ضيف|اضف|اضيف|اضافه|انشي|انشئ|اعمل|سجل|نزل|اضافة|عايز اضيف|عاوز اضيف|اضافة)\s*(لي|لى)?\s*(منتج|صنف|حاجه جديده)|منتج جديد/))return false;await startProd(o,n)});
 /* stock reports */
@@ -289,7 +309,7 @@ function build(){
   v.querySelector('#asd').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px'};
   v.querySelector('#aat').onclick=()=>v.querySelector('#afl').click();v.querySelector('#afl').onchange=e=>{run(()=>onFiles(e.target.files));e.target.value=''};
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=v.querySelector('#amic');if(!SR)mic.style.display='none';else{let rec=null;mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ar-EG';rec.interimResults=false;rec.onresult=e=>{inp.value=(inp.value+' '+e.results[0][0].transcript).trim()};rec.onend=()=>{rec=null;mic.style.background='#eee';if(inp.value.trim())send()};mic.style.background='#e20f27';rec.start()}}
-  const chips=[['➕ منتج جديد','ضيف منتج'],['📦 مخزون قليل','مخزون قليل'],['🆕 الطلبات الجديدة','الطلبات الجديدة'],['💰 مبيعات الأسبوع','مبيعات الأسبوع'],['🤝 المسوقين','المسوقين'],['❓ مساعدة','مساعدة'],['↩️ تراجع','تراجع']];
+  const chips=[['➕ منتج جديد','ضيف منتج'],['🔗 استورد من صفقة','ابحث في صفقة'],['📦 مخزون قليل','مخزون قليل'],['🆕 الطلبات الجديدة','الطلبات الجديدة'],['💰 مبيعات الأسبوع','مبيعات الأسبوع'],['🤝 المسوقين','المسوقين'],['❓ مساعدة','مساعدة'],['↩️ تراجع','تراجع']];
   const ch=v.querySelector('#ach');chips.forEach(([t,c])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>handle(c);ch.appendChild(b)})}
 function welcome(){say('أهلًا يا محمد 👋 أنا مساعد لافكسا. قولي اللي عايزه بكلامك العادي (كتابة أو بالصوت 🎤) وأنا أنفذه: منتجات، أسعار، مخزون، خصومات، كوبونات، أقسام، طلبات، مسوقين، شكل المتجر. أي حاجة هتتمسح أو تتغير على كذا منتج بسألك الأول، وتقدر تقول "تراجع" في أي وقت.<br><small>للصور: دوس 📎 وارفعها وبعدين قولي تعمل بيها إيه.</small>')}
 const wait=setInterval(()=>{if(document.querySelector('.top')&&document.querySelector('.wrap')&&typeof api==='function'){clearInterval(wait);build();const sv=window.start;}},200);
