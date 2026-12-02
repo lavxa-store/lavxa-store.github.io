@@ -7,10 +7,6 @@ const price=p=>p.s||p.p;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 function save(){localStorage.setItem('lv_cart',JSON.stringify(cart));$('#cartN').textContent=cart.reduce((a,i)=>a+i.q,0)}
-const BUNS={"d72796a4-1e2f-464c-92d1-af3b0425a998":{"2":[420,1],"3":[580,1]},"4dd07c11-85e5-42fe-a213-e07995cbc0ff":{"2":[1340,0]},"25899ce0-76e8-4c74-be86-bf4e5800914a":{"2":[750,0]},"a6618a5f-4a89-4c48-98c7-87714cc41d86":{"2":[530,0]},"64385a9d-7dbc-4e76-8324-3c69c1e470a1":{"2":[480,0]},"c4b9df96-d6ac-40b0-bdee-29b13b896d21":{"2":[760,0]},"7c9fb960-1f20-4cd2-8dbf-0d5894c8c248":{"2":[650,0],"3":[945,0]},"d7d48b3f-2a86-43cf-84f0-afb94599d2f3":{"2":[650,0]},"b9e32488-d118-4f6c-b280-3e1dfe6aa555":{"2":[540,0],"3":[780,0]},"dbb49b79-9047-4357-8aec-8ed720c28704":{"2":[550,0],"3":[795,0]},"528d169c-da87-418d-a7b4-aa86dfbad39e":{"2":[1100,1],"3":[1550,1]},"dc286959-d65f-42bf-8956-abba36e42ef8":{"2":[1130,1],"3":[1560,1]},"d2ec930a-153b-4f4f-8eb4-88e7b7bc64ef":{"2":[800,1],"3":[1050,1]},"9897b93b-5c23-405d-973e-a9bd7ce95a1d":{"2":[1400,1],"3":[2000,1]},"2afcf753-96e0-4635-b288-73637b5df706":{"2":[1400,1],"3":[2000,1]},"2696b71f-5202-4b97-8df5-ecd59e9e908c":{"2":[1520,1],"3":[2180,1]},"e019fcd0-3e22-453c-9d09-8e570e51420a":{"2":[520,0],"3":[765,0]},"9c34a731-2aad-4679-9b22-4736c5dd5a7e":{"2":[660,0]},"ec20c0ad-8c17-4e46-880b-da49de29b3dc":{"2":[520,0]},"c9fde834-647c-4197-9f55-2f357c53eb63":{"2":[580,0]},"b981cd85-762c-45ba-8dbf-8ca7022dccc0":{"2":[760,0]},"7c784409-14f7-472d-85a5-721aeb5494aa":{"2":[950,0],"3":[1395,0]},"bbc44ae2-52ca-44ee-9878-1c76cff02551":{"2":[1360,0],"3":[2010,0]},"02e3dd12-c1df-4d6b-960f-5c3716d1e2a0":{"2":[3200,0],"3":[4600,0]},"ec7978fa-d45c-4872-9ea1-e7d4ea3d474c":{"2":[870,0],"3":[1260,0]},"a46739be-9d9e-43dc-b12d-fa376290ec1a":{"2":[570,0],"3":[840,0]},"d02c73ac-dee5-48a7-8718-1c29d3d111cf":{"2":[750,0]}};
-const BUN={2:420,3:580};
-const tierCost=(id,u,q)=>{const b=BUNS[id];if(!b)return u*q;const t={1:u};if(b[2])t[2]=b[2][0];if(b[3])t[3]=b[3][0];const dp=[0];for(let n=1;n<=q;n++){let m=Infinity;for(const k in t)if(n>=+k)m=Math.min(m,dp[n-+k]+t[k]);dp[n]=m}return dp[q]};
-const lineTotal=i=>tierCost(i.id,i.price,i.q);
 const FEAT='d72796a4-1e2f-464c-92d1-af3b0425a998';
 function card(p){const off=p.s?Math.round((1-p.s/p.p)*100):0;
  return `<a class="card rv${p.id===FEAT?' fcard':''}" href="#/p/${p.id}">${p.id===FEAT?'<span class="star">⭐ المنتج المميز</span>':''}${off?`<span class="off">-${off}%</span>`:''}<div class="im"><img loading="lazy" src="${p.img[0]}" alt="${esc(p.n)}"></div>${p.free?'<span class="fs">شحن مجاني</span>':''}<div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s>`:''}</div></div></a>`}
@@ -27,7 +23,7 @@ med:'<svg class="ecg" viewBox="0 0 400 60" preserveAspectRatio="none"><polyline 
 cars:'<i class="road"></i><svg class="car" viewBox="0 0 120 50"><path d="M6 34c0-6 4-9 10-10l14-12c3-3 7-4 12-4h26c6 0 10 2 14 6l10 9c8 1 14 3 14 10v3H6z" fill="#e20f27"/><path d="M34 14h20v10H26zM60 14h14l10 10H60z" fill="#cfe9ff"/><circle cx="32" cy="38" r="8" fill="#111"/><circle cx="92" cy="38" r="8" fill="#111"/><circle cx="32" cy="38" r="3" fill="#ccc"/><circle cx="92" cy="38" r="3" fill="#ccc"/></svg><i class="sp sp1"></i><i class="sp sp2"></i><i class="sp sp3"></i>',
 care:'<b class="sq q1">✦</b><b class="sq q2">✦</b><b class="sq q3">✧</b><b class="sq q4">✦</b><b class="sq q5">✧</b>'};
 function home(){catsBar('all');
- const row=(l,cls)=>`<div class="row ${cls}"><div class="trk">${l.map(card).join('')}${cls.includes('auto')?l.map(card).join(''):''}</div></div>`.replace(/loading="lazy"/g,cls.includes('auto')?'loading="eager" decoding="async"':'loading="lazy"');
+ const row=(l,cls)=>`<div class="row ${cls}"><div class="trk">${l.map(card).join('')}${cls.includes('auto')?l.map(card).join(''):''}</div></div>`;
  const th=(k,t,sub,body)=>`<section class="th th-${k}"><div class="art" aria-hidden="true">${ART[k]}</div><div class="sec"><div class="bn rv"><h2>${t}</h2><p>${sub}</p></div>${body}</div></section>`;
  const by=(k,n)=>P.filter(p=>p.c===k).slice(0,n||14);
  const sec=(k,t,sub,cls)=>{const l=by(k);if(!l.length)return '';return th(k,t,sub,cls==='grid'?`<div class="grid stag">${l.slice(0,10).map(card).join('')}</div>`:row(l,cls))};
@@ -35,9 +31,6 @@ function home(){catsBar('all');
  const fl=`<div class="orbit" id="wander">${CATS.slice(1).map(([k,n],i)=>{const p=P.find(x=>x.c===k&&x.img&&x.img[0]);return p?`<a class="ob" style="--i:${i}" href="#/c/${k}" aria-label="${n}"><img src="${p.img[0]}" alt="" loading="lazy" decoding="async"><em>${n}</em></a>`:''}).join('')}</div>`;
  const fp=P.find(x=>x.id===FEAT);const hot0=P.filter(p=>p.s).map(p=>({p,o:Math.round((1-p.s/p.p)*100)})).sort((a,b)=>b.o-a.o).slice(0,10).map(x=>x.p);const maxOff=hot0.length?Math.round((1-hot0[0].s/hot0[0].p)*100):0;const hot=fp?[fp,...hot0.filter(x=>x.id!==FEAT)]:hot0;
 const featS=fp?`<section class="feat"><div class="fglow"></div><a class="fimg" href="#/p/${fp.id}"><img src="${fp.img[0]}" alt="${esc(fp.n)}" decoding="async"></a><div class="ftx"><span class="fbadge">⭐ المنتج المميز</span><h2>${esc(fp.n)}</h2><div class="fpr"><b>${fmt(price(fp))}</b>${fp.s?`<s>${fmt(fp.p)}</s>`:''}</div><div class="fchips"><span>🚚 شحن مجاني</span><span>💵 الدفع عند الاستلام</span><span>🔍 معاينة قبل الاستلام</span></div><a class="btn fbtn" href="#/p/${fp.id}">اطلب الآن</a></div></section>`:'';
-const bunS=(()=>{const ids=Object.keys(BUNS).map(id=>P.find(x=>x.id===id)).filter(Boolean);if(!ids.length)return'';ids.sort((a,b)=>(b.id===FEAT)-(a.id===FEAT));
-const blk=p=>{const u=price(p),b=BUNS[p.id];const ns=[1,2,3].filter(n=>n===1||b[n]);const cards=ns.map(n=>{const tot=n===1?u:b[n][0],sv=u*n-tot,fr=n===1?p.free:b[n][1];const sm=[n>1?`القطعة بـ ${fmt(Math.round(tot/n))}`:'',fr?'شحن مجاني':''].filter(Boolean).join(' · ');return `<div class="bq bq${n} rv"><div class="bst">${Array.from({length:n},(_,j)=>`<img src="${p.img[0]}" alt="" loading="lazy" style="--j:${j};--r:${(j-(n-1)/2)*9}">`).join('')}</div><h3>${n===1?'قطعة واحدة':n===2?'قطعتين':'3 قطع'}</h3><div class="bpr"><b>${fmt(tot)}</b></div><small>${sm||'&nbsp;'}</small>${sv>0?`<span class="bsv">وفّر ${fmt(sv)}</span>`:''}<button type="button" data-bq="${n}" data-bp="${p.id}">أضف للسلة 🛒</button></div>`}).join('');return `<div class="bgrp"><h3 class="bgn">${esc(p.n)}</h3><div class="bqs n${ns.length}">${cards}</div></div>`};
-return `<section class="th th-bun"><div class="art" aria-hidden="true"><i class="bk b1"></i><i class="bk b2"></i><i class="bk b3"></i></div><div class="sec"><div class="bn rv"><h2>🎁 عروض الكمية</h2><p>كل ما زادت الكمية، وفّرت أكتر. دفع عند الاستلام</p></div><div class="bcar"><div class="btk">${ids.map(blk).join('')}</div><div class="bmeta"><button type="button" class="bar bprev" aria-label="السابق">›</button><div class="bmid"><div class="bdots">${ids.map(()=>'<i></i>').join('')}</div><span class="bcnt"></span></div><button type="button" class="bar bnext" aria-label="التالي">‹</button></div></div></div></section>`})();
  const promos=`<div class="promos"><div class="pm pm1 rv"><div class="coins"><i>💵</i><i>💵</i><i>💵</i></div><b>الدفع عند الاستلام</b><span>ادفع للمندوب لما الطلب يوصلك</span></div><div class="pm pm2 rv"><svg class="truck" viewBox="0 0 120 56"><rect x="4" y="10" width="68" height="30" rx="4" fill="#fff"/><path d="M72 18h24l14 14v8H72z" fill="#e20f27"/><circle cx="28" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="92" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/></svg><b>شحن مجاني</b><span>على منتجات لافكسا للتوفير</span></div><div class="pm pm3 rv"><div class="lens">🔍</div><b>معاينة قبل الاستلام</b><span>افتح الطلب وشوفه وانت مرتاح</span></div></div>`;
  const hotS=hot.length?`<section class="th th-hot"><div class="art" aria-hidden="true"><i class="fire f1"></i><i class="fire f2"></i><i class="fire f3"></i></div><div class="sec"><div class="bn rv"><h2>🔥 أقوى الخصومات</h2><p>خصم يصل إلى ${maxOff}% على منتجات مختارة</p></div>${row(hot,'bob')}</div></section>`:'';
  const ban=`<div class="mqb"><div class="mqt"><span>✦ شحن مجاني على لافكسا للتوفير</span><span>✦ الدفع عند الاستلام</span><span>✦ معاينة المنتج قبل الاستلام</span><span>✦ أسعار مميزة كل يوم</span><span>✦ شحن مجاني على لافكسا للتوفير</span><span>✦ الدفع عند الاستلام</span><span>✦ معاينة المنتج قبل الاستلام</span><span>✦ أسعار مميزة كل يوم</span></div></div>`;
@@ -46,7 +39,7 @@ return `<section class="th th-bun"><div class="art" aria-hidden="true"><i class=
  <div class="word"><span>L</span><span>A</span><span>V</span><span>X</span><span>A</span></div><h1>كل احتياجاتك في مكان واحد</h1><p>أسعار مميزة · دفع عند الاستلام · معاينة قبل الاستلام</p><a class="btn" href="#/c/all">تسوق الآن</a></section>
  ${featS}${promos}
  <section class="sec"><h2 class="rv">تسوق حسب القسم</h2><div class="tiles">${tiles}</div></section>
- ${hotS}${bunS}<section class="sec offers"><h2 class="rv">🔥 أحدث العروض</h2>${row(P.filter(p=>p.s).slice(0,16),'auto')}</section>
+ ${hotS}<section class="sec offers"><h2 class="rv">🔥 أحدث العروض</h2>${row(P.filter(p=>p.s).slice(0,16),'auto')}</section>
  ${ban}${sec('shoes','الأحذية','خطوة أسرع وأريح كل يوم','grid')}${sec('home','أدوات منزلية','بيتك أحلى وأسهل','auto rev')}${sec('acc','إكسسوارات وإلكترونيات','تكنولوجيا في إيدك','bob')}${sec('kids','الأطفال','لعب وتعليم وفرحة','wave')}${sec('med','منتجات طبية ورياضية','صحتك أولا','glow')}${sec('cars','السيارات','عربيتك تستاهل الأفضل','auto slow')}${sec('care','العناية والتجميل','لمسة جمال كل يوم','shim')}
  <section class="sec how"><h2 class="rv">إزاي تطلب؟</h2><div class="stps">${steps}</div></section>`;
  reveal()}
@@ -60,7 +53,7 @@ function product(id){const p=P.find(x=>x.id===id);if(!p){location.hash='#/';retu
  ${p.o.map((o,i)=>`<div class="opt"><h4>${esc(o.name)}</h4><div class="chips">${o.values.map((v,j)=>`<button data-o="${i}" data-v="${j}" class="${sel[i]===j?'on':''}">${esc(v)}</button>`).join('')}</div></div>`).join('')}
  <div class="opt"><h4>الكمية</h4><div class="qty"><button id="mn">−</button><b id="qn">${qty}</b><button id="pl">+</button></div></div>
  <div class="acts"><button class="btn" id="add">أضف إلى السلة 🛒</button><button class="btn2" id="buy">اطلب الآن</button></div>
- <div class="perks">${BUNS[p.id]?`<div>🎁 عروض الكمية: ${[2,3].filter(n=>BUNS[p.id][n]).map(n=>(n===2?'قطعتين ':'3 قطع ')+fmt(BUNS[p.id][n][0])).join(' · ')}</div>`:''}<div>💵 الدفع عند الاستلام</div><div>🔍 معاينة المنتج قبل الاستلام وإرجاعه للمندوب إن لم يعجبك</div><div>🚚 ${p.free?'شحن مجاني':'التوصيل خلال 3 إلى 5 أيام'}</div></div></div></div>${rel}<div class="sbar"><div class="pr"><b>${fmt(price(p))}</b></div><button class="btn" id="sbuy">اطلب الآن</button></div>`;
+ <div class="perks"><div>💵 الدفع عند الاستلام</div><div>🔍 معاينة المنتج قبل الاستلام وإرجاعه للمندوب إن لم يعجبك</div><div>🚚 ${p.free?'شحن مجاني':'التوصيل خلال 3 إلى 5 أيام'}</div></div></div></div>${rel}<div class="sbar"><div class="pr"><b>${fmt(price(p))}</b></div><button class="btn" id="sbuy">اطلب الآن</button></div>`;
  document.querySelectorAll('.thumbs img').forEach(e=>e.onclick=()=>{cur=e.dataset.i;render()});
  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{const i=+b.dataset.o,j=+b.dataset.v;sel[i]=j;const im=p.o[i].imgs[j];if(im){cur=im;if(!p.img.includes(im))p.img.push(im)}render()});
  $('#mn').onclick=()=>{qty=Math.max(1,qty-1);$('#qn').textContent=qty};$('#pl').onclick=()=>{qty++;$('#qn').textContent=qty};
@@ -70,15 +63,15 @@ function product(id){const p=P.find(x=>x.id===id);if(!p){location.hash='#/';retu
 function openCart(){$('#drawer').classList.add('open');drawCart()}
 function drawCart(step){const b=$('#dbody');
  if(!cart.length){b.innerHTML='<div class="empty">السلة فارغة</div>';return}
- const sub=cart.reduce((a,i)=>a+lineTotal(i),0),allFree=cart.every(i=>i.free);
- b.innerHTML=cart.map((i,x)=>`<div class="ci"><img src="${i.img}"><div><b>${esc(i.n)}</b><br><small>${esc(i.opts)}</small><br>${BUNS[i.id]&&lineTotal(i)!==i.price*i.q?`<s>${fmt(i.price*i.q)}</s> `:''}${fmt(i.price)} × ${i.q}${BUNS[i.id]&&lineTotal(i)!==i.price*i.q?`<br><b class="bno">عرض الكمية: ${fmt(lineTotal(i))}</b>`:''}</div><button data-x="${x}" class="rm">🗑</button></div>`).join('')+
+ const sub=cart.reduce((a,i)=>a+i.price*i.q,0),allFree=cart.every(i=>i.free);
+ b.innerHTML=cart.map((i,x)=>`<div class="ci"><img src="${i.img}"><div><b>${esc(i.n)}</b><br><small>${esc(i.opts)}</small><br>${fmt(i.price)} × ${i.q}</div><button data-x="${x}" class="rm">🗑</button></div>`).join('')+
  `<div class="sum"><span>المجموع</span><span>${fmt(sub)}</span></div><p class="small">💵 الدفع عند الاستلام · 🔍 معاينة قبل الاستلام<br>${allFree?'الشحن مجاني 🚚':'سيتم تأكيد تكلفة الشحن مع خدمة العملاء قبل التوصيل'}</p>
  <div class="form"><input id="fn" placeholder="الاسم بالكامل"><input id="fp" type="tel" placeholder="رقم الموبايل"><input id="fg" placeholder="المحافظة"><textarea id="fa" rows="2" placeholder="العنوان بالتفصيل"></textarea></div>
  <button class="wab" id="send">إرسال الطلب عبر واتساب 💬</button>`;
  b.querySelectorAll('.rm').forEach(e=>e.onclick=()=>{cart.splice(+e.dataset.x,1);save();drawCart()});
  $('#send').onclick=()=>{const v=id=>$(id).value.trim();if(!v('#fn')||!v('#fp')||!v('#fg')||!v('#fa')){toast('من فضلك أكمل البيانات');return}
-  const msg=`طلب جديد من متجر لافكسا 🛍\n`+cart.map(i=>`• ${i.n}${i.opts?' ('+i.opts+')':''} × ${i.q} = ${lineTotal(i)} ج.م`).join('\n')+`\nالمجموع: ${sub} ج.م\nالدفع عند الاستلام\n\nالاسم: ${v('#fn')}\nالموبايل: ${v('#fp')}\nالمحافظة: ${v('#fg')}\nالعنوان: ${v('#fa')}`;
-  if(window.LV&&LV.url){fetch(LV.url+'/rest/v1/orders',{method:'POST',headers:{apikey:LV.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:v('#fn'),phone:v('#fp'),governorate:v('#fg'),address:v('#fa'),items:cart.map(i=>({n:i.n,opts:i.opts,q:i.q,price:i.price,line:lineTotal(i)})),total:sub})}).catch(()=>{})}
+  const msg=`طلب جديد من متجر لافكسا 🛍\n`+cart.map(i=>`• ${i.n}${i.opts?' ('+i.opts+')':''} × ${i.q} = ${i.price*i.q} ج.م`).join('\n')+`\nالمجموع: ${sub} ج.م\nالدفع عند الاستلام\n\nالاسم: ${v('#fn')}\nالموبايل: ${v('#fp')}\nالمحافظة: ${v('#fg')}\nالعنوان: ${v('#fa')}`;
+  if(window.LV&&LV.url){fetch(LV.url+'/rest/v1/orders',{method:'POST',headers:{apikey:LV.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:v('#fn'),phone:v('#fp'),governorate:v('#fg'),address:v('#fa'),items:cart.map(i=>({n:i.n,opts:i.opts,q:i.q,price:i.price})),total:sub})}).catch(()=>{})}
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');cart=[];save();b.innerHTML='<div class="done"><h3>تم تجهيز طلبك ✅</h3><p>اضغط إرسال في واتساب لتأكيد الطلب وسنتواصل معك فورا.</p></div>'}}
 $('#cartBtn').onclick=openCart;$('#closeD').onclick=()=>$('#drawer').classList.remove('open');$('#drawer').onclick=e=>{if(e.target.id==='drawer')e.target.classList.remove('open')};
 let st;$('#q').oninput=e=>{clearTimeout(st);st=setTimeout(()=>{const v=e.target.value.trim();location.hash=v?'#/s/'+encodeURIComponent(v):'#/'},250)};
@@ -120,89 +113,13 @@ new MutationObserver(wander).observe(document.getElementById('app'),{childList:t
 /* chat panel */
 const wa=document.querySelector('.wa');if(!wa)return;
 wa.removeAttribute('href');wa.removeAttribute('target');wa.setAttribute('role','button');
-const pn=document.createElement('div');pn.className='wchat';pn.innerHTML='<div class="wch"><span class="wav">L</span><div><b>مساعد لافكسا</b><small>اسألني عن المنتجات والأسعار والشحن</small></div><button type="button" aria-label="إغلاق">✕</button></div><div class="wcb" id="wcb"></div><div class="wchips" id="wchips"></div><form class="wcf"><input type="text" placeholder="اكتب سؤالك هنا..." maxlength="300" autocomplete="off"><button type="submit" aria-label="إرسال">➤</button></form><button type="button" class="wgo" id="wgo">💬 كلّم خدمة العملاء على واتساب</button>';
+const pn=document.createElement('div');pn.className='wchat';pn.innerHTML='<div class="wch"><span class="wav">L</span><div><b>لافكسا</b><small>خدمة العملاء على واتساب</small></div><button type="button" aria-label="إغلاق">✕</button></div><div class="wcb"><div class="wmsg">أهلاً وسهلاً 👋<br>اكتب رسالتك وهنرد عليك على واتساب.</div></div><form class="wcf"><input type="text" placeholder="اكتب رسالتك هنا..." maxlength="500" autocomplete="off"><button type="submit" aria-label="إرسال">➤</button></form>';
 document.body.appendChild(pn);
-const inp=pn.querySelector('input'),body=pn.querySelector('#wcb'),chips=pn.querySelector('#wchips');
-const open=v=>{pn.classList.toggle('on',v);wa.classList.toggle('paused',v);if(v){if(!body.children.length)hello();setTimeout(()=>inp.focus({preventScroll:true}),250)}};
+const inp=pn.querySelector('input');
+const open=v=>{pn.classList.toggle('on',v);wa.classList.toggle('paused',v);if(v)setTimeout(()=>inp.focus({preventScroll:true}),250)};
 wa.addEventListener('click',e=>{e.preventDefault();open(!pn.classList.contains('on'))});
 pn.querySelector('.wch button').onclick=()=>open(false);
-/* ---- assistant (runs fully in the browser, no paid service, no keys) ---- */
-const nz=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064Aa-z0-9\s]/g,' ').replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632).replace(/\s+/g,' ').trim();
-const stem=w=>w.replace(/^(وال|بال|لل|ال|و)(?=.{3,})/,'');
-const SYN={shoes:'حذاء احذيه جزمه جزم كوتشي كوتشيات حذاءي shoes sneakers شبشب صندل',home:'بيت منزل منزليه مطبخ تنظيف ادوات اداه',acc:'اكسسوار اكسسوارات الكترونيات موبايل سماعه سماعات شاحن ساعه كابل',med:'طبي طبيه رياضه رياضي صحه مساج',kids:'طفل اطفال العاب لعبه لعب ولد بنت اولاد',cars:'سياره سيارات عربيه عربية سياره',care:'عنايه تجميل كريم بشره شعر جمال مكياج'};
-const catOf=q=>{const t=q.split(' ').map(stem);for(const k in SYN){const w=SYN[k].split(' ').map(nz).map(stem);if(t.some(x=>x.length>2&&w.includes(x)))return k}return null};
-const money=q=>{const m=q.match(/(?:تحت|اقل من|اقل|لحد|ميزانيتي|ميزانيه|في حدود|حدود|max|under)\s*(\d{2,5})/)||q.match(/(\d{2,5})\s*(?:جنيه|ج)/);return m?+m[1]:null};
-function find(q,cat,max){const toks=q.split(' ').map(stem).filter(x=>x.length>2&&!STOP.has(x));
- let l=P.map(p=>{const n=nz(p.n).split(' ').map(stem);let s=0;toks.forEach(t=>{if(n.some(w=>w===t))s+=3;else if(n.some(w=>w.length>3&&t.length>3&&(w.startsWith(t)||t.startsWith(w))))s+=2});if(cat&&p.c===cat)s+=1.5;return{p,s}});
- if(max)l=l.filter(x=>price(x.p)<=max);
- const strong=l.filter(x=>x.s>=2).sort((a,b)=>b.s-a.s);
- if(strong.length)return strong.slice(0,3).map(x=>x.p);
- if(cat){return l.filter(x=>x.p.c===cat).sort((a,b)=>(b.p.s?1-b.p.s/b.p.p:0)-(a.p.s?1-a.p.s/a.p.p:0)).slice(0,3).map(x=>x.p)}
- return []}
-const STOP=new Set('عايز عاوز اريد ابغي محتاج ممكن لو سمحت انا في من علي عن مع هل ايه ايش كام بكام سعر اسعار عندكم عندك فيه يوجد ده دي دا هذا هذه عاوزه عايزه'.split(' ').map(nz).map(stem));
-const has=(q,w)=>w.split(' ').some(x=>q.includes(nz(x)));
-const FACT={
- ship:'الشحن: منتجات "لافكسا للتوفير" عليها شحن مجاني (هتلاقي علامة "شحن مجاني" على المنتج). باقي المنتجات تكلفة الشحن بتتأكد معاك من خدمة العملاء قبل التوصيل. التوصيل غالبا خلال 3 إلى 5 أيام.',
- pay:'الدفع عند الاستلام فقط، يعني مفيش دفع مقدم. بتدفع للمندوب لما الطلب يوصلك.',
- insp:'تقدر تعاين المنتج قبل ما تستلمه. افتح الطلب وشوفه، ولو مش عاجبك رجّعه للمندوب.',
- how:'الطلب سهل: اختار المنتج واضغط "أضف للسلة" أو "اطلب الآن"، املأ الاسم والموبايل والمحافظة والعنوان، واضغط "إرسال الطلب عبر واتساب". هنأكد معاك وبعدها تستلم وتعاين وتدفع.',
- wa:'تقدر تكلم خدمة العملاء مباشرة على واتساب من الزر اللي تحت.'
-};
-const hist=[];let last=[];
-function add(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;body.appendChild(d);body.scrollTop=body.scrollHeight;return d}
-const pcards=l=>'<div class="wpcs">'+l.map(p=>`<a class="wpc" href="#/p/${p.id}"><img src="${p.img[0]}" alt="" loading="lazy"><div><b>${esc(p.n)}</b><span>${fmt(price(p))}${p.free?' · شحن مجاني':''}</span></div></a>`).join('')+'</div>';
-function setChips(l){chips.innerHTML=l.map(t=>`<button type="button">${t}</button>`).join('');chips.querySelectorAll('button').forEach(b=>b.onclick=()=>ask(b.textContent))}
-function hello(){add('wmsg','أهلاً وسهلاً 👋<br>أنا مساعد لافكسا. اسألني عن أي منتج أو سعر أو الشحن، وأنا أساعدك تختار.');setChips(['إيه أحسن العروض؟','الشحن والتوصيل','الدفع والمعاينة','عايز أطلب','منتجات تحت 300 جنيه'])}
-function answer(raw){const q=nz(raw);if(!q)return{t:'اكتب سؤالك وأنا أساعدك.'};
- const out=[];let prods=[];const hasBudget=money(q);
- if(/^(سلام|السلام|اهلا|مرحبا|هاي|صباح|مساء|ازيك|هلا)/.test(q)&&q.split(' ').length<4)return{t:'أهلاً بيك في لافكسا 🌟 تحب أساعدك في إيه؟ منتج معين ولا عروض ولا الشحن؟'};
- if(has(q,'شكرا شكرًا تسلم متشكر')&&q.split(' ').length<5)return{t:'العفو! لو احتجت أي حاجة تانية أنا هنا 😊'};
- if(has(q,'واتس كلم اتصل رقم خدمه العملاء موظف بشري حد')&&!has(q,'اطلب'))out.push(FACT.wa);
- const wantShip=has(q,'شحن توصيل مصاريف توصل يوصل المحافظات ياخد'),wantPay=has(q,'دفع كاش استلام فيزا كارت تقسيط ادفع'),wantInsp=has(q,'اعاين عاين معاينه استرجاع ارجاع استبدال تبديل ضمان فتح'),wantHow=has(q,'ازاي اطلب اطلب طلب اشتري شراء اوردر احجز');
- if(wantInsp)out.push(FACT.insp);if(wantPay)out.push(FACT.pay);if(wantShip)out.push(FACT.ship);
- if(wantHow&&!wantShip&&!wantPay&&!wantInsp)out.push(FACT.how);
- const offers=has(q,'عرض عروض خصم خصومات تخفيض اوفر افضل احسن اقوي ارخص');
- const bun=has(q,'كميه قطعتين تلات كميات')||(/كريم|بقع|ازاله/.test(q)&&has(q,'عرض عروض خصم'));
- const bf=p=>{const b=BUNS[p.id],u=price(p);return `عرض الكمية على ${p.n}: القطعة بـ ${fmt(u)}`+[2,3].filter(n=>b[n]).map(n=>`، ${n===2?'قطعتين':'3 قطع'} بـ ${fmt(b[n][0])}${b[n][1]?' والشحن مجاني':''}`).join('')+'.'};
- let bdone=false;
- if(bun){let bp=/كريم|بقع|ازاله/.test(q)?[P.find(x=>x.id===FEAT)]:find(q,null,null).filter(p=>BUNS[p.id]).slice(0,3);bp=bp.filter(Boolean);
-  if(bp.length){bp.forEach(p=>out.push(bf(p)));prods=bp;bdone=true}
-  else{const L=P.filter(p=>BUNS[p.id]).slice(0,4);out.push('عندنا عروض كمية على '+Object.keys(BUNS).length+' منتج (قطعتين أو 3 قطع بسعر أوفر). دي بعضها:');prods=L;bdone=true}}
- const cat=catOf(q),mx=money(q);
- const isProd=!(wantShip||wantPay||wantInsp)||cat||mx;
- if(!prods.length&&isProd){
-  if(offers&&!cat&&!mx&&!find(q,null,null).length){const hot=P.filter(p=>p.s).sort((a,b)=>(1-b.s/b.p)-(1-a.s/a.p)).slice(0,3);const fp=P.find(x=>x.id===FEAT);prods=fp?[fp,...hot.slice(0,2)]:hot;out.push('دي أقوى عروضنا دلوقتي:')}
-  else{prods=find(q,cat,mx);if(!prods.length&&mx&&!cat)prods=P.filter(p=>price(p)<=mx).sort((a,b)=>((b.s?1-b.s/b.p:0)-(a.s?1-a.s/a.p:0))).slice(0,4);
-   if(prods.length&&!out.length)out.push(prods.length>1?'دي أقرب اختيارات لطلبك:':'ده المنتج اللي يناسب طلبك:');
-   else if(prods.length)out.push('وكمان دي منتجات ممكن تعجبك:')}
- }
- if(!bdone&&prods.length>0&&prods.length<=2)prods.filter(p=>BUNS[p.id]).forEach(p=>out.push(bf(p)));
- if(has(q,'سعر بكام ثمن')&&prods.length===1)out.push(`سعره ${fmt(price(prods[0]))}${prods[0].free?' والشحن مجاني':''}.`);
- if(!out.length&&!prods.length)return{t:'مش متأكد إني فهمت قصدك 🤔 جرّب تكتب اسم المنتج أو القسم (أحذية، أدوات منزلية، أطفال...) أو اسأل عن الشحن والدفع والمعاينة. وتقدر تكلم خدمة العملاء على واتساب من الزر تحت.',chips:['إيه أحسن العروض؟','الشحن والتوصيل','الدفع والمعاينة']};
- if(!prods.length&&isProd&&(cat||mx)&&!wantShip&&!wantPay&&!wantInsp)out.push(mx?`مفيش منتج يطابق ${fmt(mx)} في الفئة دي. جرّب ميزانية أعلى شوية أو اسألني عن قسم تاني.`:'ملقيتش منتج مطابق. جرّب كلمة تانية.');
- return{t:out.join('<br><br>'),prods,chips:prods.length?['أضيفه للسلة ازاي؟','الشحن والتوصيل','كلم خدمة العملاء']:null}}
-const AI_URL=LV.url+'/functions/v1/assistant';const conv=[];let aiBad=0;
-function localReply(txt,soft){const r=answer(txt);add('wmsg',(soft?'(رد سريع من المتجر) ':'')+(r.t||''));if(r.prods&&r.prods.length){last=r.prods;add('wcards',pcards(r.prods))}setChips(r.chips||['إيه أحسن العروض؟','الشحن والتوصيل','الدفع والمعاينة'])}
-function fmtAI(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
-async function aiReply(txt){const qn=nz(txt);const cat=catOf(qn),mx=money(qn);let c=[];try{c=find(qn,cat,mx).slice(0,10)}catch(e){}
- const fp=P.find(x=>x.id===FEAT);if(fp&&/كريم|بقع|جزم|حذاء|احذي|تنظيف|عرض/.test(qn)&&!c.includes(fp))c.unshift(fp);c=c.slice(0,12);
- const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),32000);
- try{const r=await fetch(AI_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',apikey:LV.key,Authorization:'Bearer '+LV.key},body:JSON.stringify({messages:conv.slice(-8),products:c.map((p,i)=>({i,n:p.n+(BUNS[p.id]?' [عرض كمية: '+[2,3].filter(k=>BUNS[p.id][k]).map(k=>(k===2?'قطعتين ':'3 قطع ')+BUNS[p.id][k][0]+' جنيه'+(BUNS[p.id][k][1]?' شحن مجاني':'')).join('، ')+']':''),p:price(p),f:p.free?1:0}))})});
-  clearTimeout(to);if(!r.ok)throw 0;const d=await r.json();if(!d.reply)throw 0;return{t:d.reply,c}}catch(e){clearTimeout(to);return null}}
-function ask(txt){txt=String(txt||'').trim();if(!txt)return;if(txt==='كلم خدمة العملاء'){goWA();return}
- txt=txt.slice(0,400);add('wme',esc(txt));hist.push(txt);inp.value='';chips.innerHTML='';
- const th=add('wmsg wtyp','<i></i><i></i><i></i>');conv.push({role:'user',content:txt});
- if(aiBad>=3){setTimeout(()=>{th.remove();localReply(txt,false);conv.push({role:'assistant',content:'-'})},500);return}
- aiReply(txt).then(r=>{th.remove();
-  if(!r){aiBad++;localReply(txt,true);conv.push({role:'assistant',content:'-'});return}
-  aiBad=0;const ids=[];let t=r.t.replace(/\[\[(\d+)\]\]/g,(m,n)=>{if(!ids.includes(+n)&&r.c[+n])ids.push(+n);return''}).replace(/\[+\d*\]+/g,'');
-  conv.push({role:'assistant',content:t.slice(0,500)});add('wmsg',fmtAI(t.trim()));
-  const pl=ids.map(n=>r.c[n]).slice(0,4);if(pl.length){last=pl;add('wcards',pcards(pl))}
-  setChips(pl.length?['أضيفه للسلة ازاي؟','الشحن والتوصيل','كلم خدمة العملاء']:['إيه أحسن العروض؟','الدفع والمعاينة','كلم خدمة العملاء'])})}
-function goWA(){let t='أهلاً وسهلاً';const u=hist.slice(-3).join(' | ');if(inp.value.trim())t=inp.value.trim();else if(u)t='أهلاً وسهلاً، كنت بسأل في موقع لافكسا: '+u+(last.length?'\nالمنتج: '+last[0].n:'');window.open('https://wa.me/'+WAN+'?text='+encodeURIComponent(t),'_blank','noopener')}
-pn.querySelector('#wgo').onclick=goWA;
-pn.querySelector('form').onsubmit=e=>{e.preventDefault();ask(inp.value)};
-body.addEventListener('click',e=>{if(e.target.closest('.wpc'))open(false)});
+pn.querySelector('form').onsubmit=e=>{e.preventDefault();const t=inp.value.trim()||'أهلاً وسهلاً';window.open('https://wa.me/'+WAN+'?text='+encodeURIComponent(t),'_blank','noopener');inp.value='';open(false)};
 })();
 
 /* v5 slow wordmark: different pattern each cycle, circling the banner */
@@ -241,16 +158,3 @@ function go(){const w=document.querySelector('.word');if(!w||w.dataset.on)return
  requestAnimationFrame(tick)}
 new MutationObserver(go).observe(document.getElementById('app'),{childList:true});go();
 })();
-
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bq]');if(!b)return;const p=P.find(x=>x.id===(b.dataset.bp||FEAT));if(!p)return;const n=+b.dataset.bq,k=p.id+'|';const ex=cart.find(c=>c.k===k);if(ex)ex.q+=n;else cart.push({k,id:p.id,n:p.n,opts:'',price:price(p),img:p.img[0],q:n,free:p.free});save();openCart()});
-
-(function(){const init=c=>{c.dataset.i=1;const tk=c.querySelector('.btk'),sl=[...tk.children],ds=[...c.querySelectorAll('.bdots i')],cn=c.querySelector('.bcnt');let cur=0,pause=0,vis=true,rs;
-const go=(i,sm)=>{i=(i+sl.length)%sl.length;const s=sl[i];tk.scrollTo({left:s.offsetLeft-(tk.clientWidth-s.offsetWidth)/2,behavior:sm===false?'auto':'smooth'})};
-const mark=()=>{const m=tk.scrollLeft+tk.clientWidth/2;let b=0,bd=1e9;sl.forEach((s,i)=>{const d=Math.abs(s.offsetLeft+s.offsetWidth/2-(tk.scrollLeft+tk.clientWidth/2)+(tk.scrollLeft-tk.scrollLeft));if(d<bd){bd=d;b=i}});cur=b;sl.forEach((s,i)=>s.classList.toggle('cur',i===b));ds.forEach((d,i)=>d.classList.toggle('on',i===b));cn.textContent=(b+1)+' / '+sl.length};
-let t;tk.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(mark,60)},{passive:true});mark();
-c.querySelector('.bnext').onclick=()=>{go(cur+1);hold()};c.querySelector('.bprev').onclick=()=>{go(cur-1);hold()};ds.forEach((d,i)=>d.onclick=()=>{go(i);hold()});
-const hold=()=>{pause=1;clearTimeout(rs);rs=setTimeout(()=>pause=0,6000)};
-['touchstart','pointerdown','wheel'].forEach(e=>tk.addEventListener(e,hold,{passive:true}));
-if('IntersectionObserver'in window)new IntersectionObserver(es=>vis=es[0].isIntersecting,{threshold:.4}).observe(c);
-setInterval(()=>{if(!pause&&vis&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches)go(cur+1)},4500)};
-let t2;const run=()=>document.querySelectorAll('.bcar:not([data-i])').forEach(init);new MutationObserver(()=>{clearTimeout(t2);t2=setTimeout(run,150)}).observe(document.body,{childList:true,subtree:true});run()})();
