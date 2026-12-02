@@ -178,9 +178,38 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{fon
 .relw{padding-bottom:30px}
 /* v3 orbit of categories */
 .hero{padding-top:70px;min-height:470px}
-.orbit{position:absolute;left:50%;top:128px;width:0;height:0;z-index:1;--r:132px;--s:46px}
+.orbit{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;--s:46px;pointer-events:none}.ob{pointer-events:auto;left:0;top:0;margin:0!important;animation:none!important;will-change:transform}
 .ob{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:14px;overflow:hidden;border:2px solid #fff4;box-shadow:0 8px 22px #000a,0 0 18px #e20f2766;background:#222;animation:orb 28s linear infinite;animation-delay:calc(var(--i)*-4s)}
 .ob img{width:100%;height:100%;object-fit:cover}.ob em{display:none}
 @keyframes orb{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
-@media(min-width:760px){.hero{min-height:560px;padding-top:110px}.orbit{top:190px;--r:330px;--s:104px}.ob{border-radius:22px}.ob em{display:block;position:absolute;bottom:0;left:0;right:0;background:#000b;color:#fff;font-style:normal;font-size:12px;font-weight:700;padding:3px 2px;text-align:center}}
+@media(min-width:760px){.hero{min-height:560px;padding-top:110px}.orbit{--s:96px}.ob{border-radius:22px}.ob em{display:block;position:absolute;bottom:0;left:0;right:0;background:#000b;color:#fff;font-style:normal;font-size:12px;font-weight:700;padding:3px 2px;text-align:center}}
 @media(max-width:760px){.hero{padding-top:70px}.f0,.f1{top:auto}}
+
+/* v4 wordmark scatter/gather */
+.word span{animation:fly 1s cubic-bezier(.2,1.4,.4,1) forwards,scat 8s ease-in-out 1.6s infinite;will-change:transform}
+.word span:nth-child(1){--dx:-27vw;--dy:-70px;--rt:-300deg}.word span:nth-child(2){--dx:-11vw;--dy:120px;--rt:240deg}.word span:nth-child(3){--dx:4vw;--dy:-110px;--rt:-200deg}.word span:nth-child(4){--dx:16vw;--dy:110px;--rt:330deg}.word span:nth-child(5){--dx:28vw;--dy:-60px;--rt:-260deg}
+.word span:nth-child(2){animation-delay:.25s,1.7s}.word span:nth-child(3){animation-delay:.4s,1.8s}.word span:nth-child(4){animation-delay:.55s,1.9s}.word span:nth-child(5){animation-delay:.7s,2s}
+@keyframes scat{0%,30%{transform:none}48%{transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(.7)}66%{transform:translate(calc(var(--dx)*-.5),calc(var(--dy)*-.8)) rotate(calc(var(--rt)*-.5)) scale(.85)}74%{transform:translate(calc(var(--dx)*.4),calc(var(--dy)*.5)) rotate(40deg)}82%,100%{transform:none}}
+@media(min-width:760px){@keyframes scat{0%,30%{transform:none}48%{transform:translate(calc(var(--dx)*.8),calc(var(--dy)*1.8)) rotate(var(--rt)) scale(.7)}66%{transform:translate(calc(var(--dx)*-.4),calc(var(--dy)*-1.4)) rotate(calc(var(--rt)*-.5)) scale(.85)}74%{transform:translate(calc(var(--dx)*.4),calc(var(--dy)*.8)) rotate(40deg)}82%,100%{transform:none}}}
+/* v4 product image motion per category */
+.th .im{overflow:hidden}.th .card img{transform-origin:center;will-change:transform}
+.th-shoes .card img{animation:im-s 6s ease-in-out infinite}@keyframes im-s{0%,100%{transform:scale(1.08) rotate(-4deg) translateX(-4%)}50%{transform:scale(1.18) rotate(4deg) translateX(4%)}}
+.th-home .card img{animation:im-h 5s ease-in-out infinite;transform-origin:50% 0}@keyframes im-h{0%,100%{transform:scale(1.1) rotate(-5deg)}50%{transform:scale(1.1) rotate(5deg)}}
+.th-acc .card img{animation:im-a 3.6s ease-in-out infinite}@keyframes im-a{0%,100%{transform:scale(1.12) translateY(-5%)}50%{transform:scale(1.12) translateY(5%)}}
+.th-kids .card img{animation:im-k 2.4s ease-in-out infinite}@keyframes im-k{0%,100%{transform:scale(1) translateY(0)}30%{transform:scale(1.14,.92) translateY(6%)}60%{transform:scale(.96,1.1) translateY(-8%)}}
+.th-med .card img{animation:im-m 3s ease-in-out infinite}@keyframes im-m{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.th-cars .card img{animation:im-c 7s linear infinite alternate;transform:scale(1.25)}@keyframes im-c{from{transform:scale(1.25) translateX(-8%)}to{transform:scale(1.25) translateX(8%)}}
+.th-care .card img{animation:im-r 8s ease-in-out infinite}@keyframes im-r{0%,100%{transform:scale(1.1) rotate(0)}25%{transform:scale(1.2) rotate(3deg) translate(3%,-3%)}75%{transform:scale(1.2) rotate(-3deg) translate(-3%,3%)}}
+.th-hot .card img{animation:im-m 2.2s ease-in-out infinite}
+/* v4 WhatsApp drift + chat */
+.wa{left:0;bottom:18px;animation:pulse 2.4s infinite,wdrift 45s linear infinite alternate}
+@keyframes wdrift{from{transform:translateX(calc(100vw - 78px))}to{transform:translateX(20px)}}
+.wa.paused{animation:pulse 2.4s infinite;animation-play-state:running,paused}
+.wchat{position:fixed;z-index:90;bottom:90px;left:50%;width:min(340px,92vw);margin-left:calc(min(340px,92vw)/-2);background:#fff;border-radius:18px;box-shadow:0 20px 60px #0007;overflow:hidden;transform:translateY(30px) scale(.9);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,1.2,.4,1);direction:rtl}
+.onp .wchat{bottom:160px}
+.wchat.on{transform:none;opacity:1;pointer-events:auto}
+.wch{display:flex;align-items:center;gap:10px;background:#e20f27;color:#fff;padding:12px 14px}.wch div{flex:1}.wch b{display:block;font-size:16px}.wch small{opacity:.85;font-size:12px}.wch button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.wav{width:38px;height:38px;border-radius:50%;background:#fff;color:#e20f27;display:grid;place-items:center;font-weight:900}
+.wcb{background:#f3efe9;padding:16px 14px;min-height:90px}.wmsg{background:#fff;border-radius:4px 14px 14px 14px;padding:10px 14px;display:inline-block;max-width:85%;box-shadow:0 1px 3px #0002;line-height:1.7;animation:pop .5s .2s both}
+.wcf{display:flex;gap:8px;padding:10px;background:#fff}.wcf input{flex:1;border:1px solid #ddd;border-radius:22px;padding:10px 14px;font:inherit;min-width:0}.wcf button{width:42px;border:0;border-radius:50%;background:#25d366;color:#fff;font-size:18px;cursor:pointer;transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.wa{animation:none!important;left:18px}.word span{animation:fly .01ms forwards!important}}

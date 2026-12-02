@@ -27,7 +27,7 @@ function home(){catsBar('all');
  const by=(k,n)=>P.filter(p=>p.c===k).slice(0,n||14);
  const sec=(k,t,sub,cls)=>{const l=by(k);if(!l.length)return '';return th(k,t,sub,cls==='grid'?`<div class="grid stag">${l.slice(0,10).map(card).join('')}</div>`:row(l,cls))};
  const tiles=CATS.slice(1).map(([k,n],i)=>`<a href="#/c/${k}" class="tile tl-${k} rv"><span>${['👟','🏠','🎧','🩺','🧸','🚗','✨'][i]}</span><b>${n}</b></a>`).join('');
- const fl=`<div class="orbit">${CATS.slice(1).map(([k,n],i)=>{const p=P.find(x=>x.c===k&&x.img&&x.img[0]);return p?`<a class="ob" style="--i:${i}" href="#/c/${k}" aria-label="${n}"><img src="${p.img[0]}" alt="" loading="lazy" decoding="async"><em>${n}</em></a>`:''}).join('')}</div>`;
+ const fl=`<div class="orbit" id="wander">${CATS.slice(1).map(([k,n],i)=>{const p=P.find(x=>x.c===k&&x.img&&x.img[0]);return p?`<a class="ob" style="--i:${i}" href="#/c/${k}" aria-label="${n}"><img src="${p.img[0]}" alt="" loading="lazy" decoding="async"><em>${n}</em></a>`:''}).join('')}</div>`;
  const hot=P.filter(p=>p.s).map(p=>({p,o:Math.round((1-p.s/p.p)*100)})).sort((a,b)=>b.o-a.o).slice(0,10).map(x=>x.p);const maxOff=hot.length?Math.round((1-hot[0].s/hot[0].p)*100):0;
  const promos=`<div class="promos"><div class="pm pm1 rv"><div class="coins"><i>💵</i><i>💵</i><i>💵</i></div><b>الدفع عند الاستلام</b><span>ادفع للمندوب لما الطلب يوصلك</span></div><div class="pm pm2 rv"><svg class="truck" viewBox="0 0 120 56"><rect x="4" y="10" width="68" height="30" rx="4" fill="#fff"/><path d="M72 18h24l14 14v8H72z" fill="#e20f27"/><circle cx="28" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="92" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/></svg><b>شحن مجاني</b><span>على منتجات لافكسا للتوفير</span></div><div class="pm pm3 rv"><div class="lens">🔍</div><b>معاينة قبل الاستلام</b><span>افتح الطلب وشوفه وانت مرتاح</span></div></div>`;
  const hotS=hot.length?`<section class="th th-hot"><div class="art" aria-hidden="true"><i class="fire f1"></i><i class="fire f2"></i><i class="fire f3"></i></div><div class="sec"><div class="bn rv"><h2>🔥 أقوى الخصومات</h2><p>خصم يصل إلى ${maxOff}% على منتجات مختارة</p></div>${row(hot,'bob')}</div></section>`:'';
@@ -88,3 +88,34 @@ async function load(){
 }
 window.addEventListener('error',()=>{if(!app.children.length)app.innerHTML='<div class="empty">حدث خطأ في التحميل. حدّث الصفحة.</div>'});
 load();
+
+/* v4 hero wander + WhatsApp chat */
+(function(){
+const WAN='201515353615';
+function wander(){const box=document.getElementById('wander');if(!box||box.dataset.on)return;box.dataset.on=1;
+ const hero=box.parentElement,els=[...box.querySelectorAll('.ob')];if(!els.length)return;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){return}
+ let W=0,H=0,S=0;const st=[];
+ const size=()=>{const r=hero.getBoundingClientRect();W=r.width;H=r.height;S=els[0].offsetWidth||46};
+ size();addEventListener('resize',size);
+ els.forEach(e=>{const sp=(.35+Math.random()*.5)*(W>760?1.4:1),an=Math.random()*6.28;st.push({e,x:Math.random()*(W-S),y:Math.random()*(H-S),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,r:0,vr:(Math.random()-.5)*.6})});
+ let vis=true;new IntersectionObserver(l=>{vis=l[0].isIntersecting}).observe(hero);
+ function tick(){if(!document.body.contains(box))return;if(vis&&!document.hidden){for(const s of st){s.x+=s.vx;s.y+=s.vy;s.r+=s.vr;
+  if(s.x<0){s.x=0;s.vx=Math.abs(s.vx)}else if(s.x>W-S){s.x=W-S;s.vx=-Math.abs(s.vx)}
+  if(s.y<0){s.y=0;s.vy=Math.abs(s.vy)}else if(s.y>H-S){s.y=H-S;s.vy=-Math.abs(s.vy)}
+  if(Math.random()<.008){const an=Math.random()*6.28,sp=.35+Math.random()*.7;s.vx=Math.cos(an)*sp;s.vy=Math.sin(an)*sp}
+  s.e.style.transform='translate3d('+s.x.toFixed(1)+'px,'+s.y.toFixed(1)+'px,0) rotate('+(Math.sin(s.r/20)*10).toFixed(1)+'deg)'}}
+  requestAnimationFrame(tick)}
+ tick()}
+new MutationObserver(wander).observe(document.getElementById('app'),{childList:true});wander();
+/* chat panel */
+const wa=document.querySelector('.wa');if(!wa)return;
+wa.removeAttribute('href');wa.removeAttribute('target');wa.setAttribute('role','button');
+const pn=document.createElement('div');pn.className='wchat';pn.innerHTML='<div class="wch"><span class="wav">L</span><div><b>لافكسا</b><small>خدمة العملاء على واتساب</small></div><button type="button" aria-label="إغلاق">✕</button></div><div class="wcb"><div class="wmsg">أهلاً وسهلاً 👋<br>اكتب رسالتك وهنرد عليك على واتساب.</div></div><form class="wcf"><input type="text" placeholder="اكتب رسالتك هنا..." maxlength="500" autocomplete="off"><button type="submit" aria-label="إرسال">➤</button></form>';
+document.body.appendChild(pn);
+const inp=pn.querySelector('input');
+const open=v=>{pn.classList.toggle('on',v);wa.classList.toggle('paused',v);if(v)setTimeout(()=>inp.focus({preventScroll:true}),250)};
+wa.addEventListener('click',e=>{e.preventDefault();open(!pn.classList.contains('on'))});
+pn.querySelector('.wch button').onclick=()=>open(false);
+pn.querySelector('form').onsubmit=e=>{e.preventDefault();const t=inp.value.trim()||'أهلاً وسهلاً';window.open('https://wa.me/'+WAN+'?text='+encodeURIComponent(t),'_blank','noopener');inp.value='';open(false)};
+})();
