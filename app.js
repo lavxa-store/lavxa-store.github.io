@@ -25,7 +25,7 @@ med:'<svg class="ecg" viewBox="0 0 400 60" preserveAspectRatio="none"><polyline 
 cars:'<i class="road"></i><svg class="car" viewBox="0 0 120 50"><path d="M6 34c0-6 4-9 10-10l14-12c3-3 7-4 12-4h26c6 0 10 2 14 6l10 9c8 1 14 3 14 10v3H6z" fill="#e20f27"/><path d="M34 14h20v10H26zM60 14h14l10 10H60z" fill="#cfe9ff"/><circle cx="32" cy="38" r="8" fill="#111"/><circle cx="92" cy="38" r="8" fill="#111"/><circle cx="32" cy="38" r="3" fill="#ccc"/><circle cx="92" cy="38" r="3" fill="#ccc"/></svg><i class="sp sp1"></i><i class="sp sp2"></i><i class="sp sp3"></i>',
 care:'<b class="sq q1">✦</b><b class="sq q2">✦</b><b class="sq q3">✧</b><b class="sq q4">✦</b><b class="sq q5">✧</b>'};
 function home(){catsBar('all');
- const row=(l,cls)=>`<div class="row ${cls}"><div class="trk">${l.map(card).join('')}${cls.includes('auto')?l.map(card).join(''):''}</div></div>`;
+ const row=(l,cls)=>`<div class="row ${cls}"><div class="trk">${l.map(card).join('')}${cls.includes('auto')?l.map(card).join(''):''}</div></div>`.replace(/loading="lazy"/g,cls.includes('auto')?'loading="eager" decoding="async"':'loading="lazy"');
  const th=(k,t,sub,body)=>`<section class="th th-${k}"><div class="art" aria-hidden="true">${ART[k]}</div><div class="sec"><div class="bn rv"><h2>${t}</h2><p>${sub}</p></div>${body}</div></section>`;
  const by=(k,n)=>P.filter(p=>p.c===k).slice(0,n||14);
  const sec=(k,t,sub,cls)=>{const l=by(k);if(!l.length)return '';return th(k,t,sub,cls==='grid'?`<div class="grid stag">${l.slice(0,10).map(card).join('')}</div>`:row(l,cls))};
