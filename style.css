@@ -340,3 +340,4 @@ body{padding-bottom:64px}
 .wa{bottom:78px}.wchat{bottom:140px}
 .onp #tabs{display:none}.onp{padding-bottom:78px}
 }
+@media(max-width:760px){.word span:nth-child(1){--dx:-14vw;--dy:-16px}.word span:nth-child(2){--dx:-6vw;--dy:14px}.word span:nth-child(3){--dx:3vw;--dy:-18px}.word span:nth-child(4){--dx:8vw;--dy:16px}.word span:nth-child(5){--dx:14vw;--dy:-14px}.hero .word{transform-style:flat;animation:none}.hero h1{margin-top:6px}}
