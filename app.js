@@ -3,6 +3,9 @@ const CATS=[['all','الكل'],['shoes','الأحذية'],['home','أدوات م
 let P=[],cart=JSON.parse(localStorage.getItem('lv_cart')||'[]');
 const $=s=>document.querySelector(s),app=$('#app');
 const fmt=n=>n.toLocaleString('ar-EG')+' ج.م';
+(function(){try{const m=location.search.match(/[?&]ref=([a-z0-9]{3,12})/i);if(m){const c=m[1].toLowerCase();localStorage.setItem('lv_ref',JSON.stringify({c,t:Date.now()}));if(!sessionStorage.getItem('lv_hit_'+c)){sessionStorage.setItem('lv_hit_'+c,'1');fetch(LV.url+'/rest/v1/rpc/aff_hit',{method:'POST',headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:c})}).catch(()=>{})}}}catch(e){}})();
+function refCode(){try{const o=JSON.parse(localStorage.getItem('lv_ref')||'null');if(o&&o.c&&Date.now()-o.t<2592e6)return o.c}catch(e){}return null}
+
 const price=p=>p.s||p.p;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
@@ -94,7 +97,7 @@ function drawCart(step){const b=$('#dbody');const cu=cust();
   const ph=v('#fp').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!/^01[0125]\d{8}$/.test(ph)){toast('رقم الموبايل غير صحيح (11 رقم يبدأ بـ 01)');$('#fp').focus();return}
   const btn=$('#send');if(btn.disabled)return;btn.disabled=true;btn.textContent='جاري تسجيل طلبك...';
   const w=window.open('about:blank','_blank');let no=null;
-  if(window.LV&&LV.url){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch(LV.url+'/rest/v1/rpc/place_order',{method:'POST',signal:ac.signal,headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_name:v('#fn'),p_phone:ph,p_gov:v('#fg'),p_address:v('#fa'),p_items:cart.map(i=>({n:i.n,opts:i.opts,q:i.q,price:i.price,line:lineTotal(i)})),p_total:sub,p_coupon:COUP?COUP.code:null})});clearTimeout(tm);if(r.ok){const j=await r.json();if(typeof j==='number')no=j}else{const t=await r.text();if(t.includes('bad_coupon')){if(w)w.close();btn.disabled=false;btn.textContent='إرسال الطلب عبر واتساب 💬';COUP=null;cpShow(null,false);toast('كود الخصم لم يعد صالحا');return}}}catch(e){}}
+  if(window.LV&&LV.url){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch(LV.url+'/rest/v1/rpc/place_order',{method:'POST',signal:ac.signal,headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_name:v('#fn'),p_phone:ph,p_gov:v('#fg'),p_address:v('#fa'),p_items:cart.map(i=>({n:i.n,opts:i.opts,q:i.q,price:i.price,line:lineTotal(i)})),p_total:sub,p_coupon:COUP?COUP.code:null,p_ref:refCode()})});clearTimeout(tm);if(r.ok){const j=await r.json();if(typeof j==='number')no=j}else{const t=await r.text();if(t.includes('bad_coupon')){if(w)w.close();btn.disabled=false;btn.textContent='إرسال الطلب عبر واتساب 💬';COUP=null;cpShow(null,false);toast('كود الخصم لم يعد صالحا');return}}}catch(e){}}
   const msg=`طلب جديد من متجر لافكسا 🛍\n`+(no?`رقم الطلب: LV-${no}\n`:'')+cart.map(i=>`• ${i.n}${i.opts?' ('+i.opts+')':''} × ${i.q} = ${lineTotal(i)} ج.م`).join('\n')+(COUP?`\nكود الخصم: ${COUP.code} (-${COUP.discount} ج.م)`:'')+`\nالمجموع: ${sub-(COUP?COUP.discount:0)} ج.م\nالدفع عند الاستلام\n\nالاسم: ${v('#fn')}\nالموبايل: ${v('#fp')}\nالمحافظة: ${v('#fg')}\nالعنوان: ${v('#fa')}`;
   const url='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
   if(w){w.location.href=url}else{location.href=url}
@@ -103,7 +106,7 @@ function drawCart(step){const b=$('#dbody');const cu=cust();
 $('#cartBtn').onclick=openCart;$('#closeD').onclick=()=>$('#drawer').classList.remove('open');$('#drawer').onclick=e=>{if(e.target.id==='drawer')e.target.classList.remove('open')};
 let st;$('#q').oninput=e=>{clearTimeout(st);st=setTimeout(()=>{const v=e.target.value.trim();location.hash=v?'#/s/'+encodeURIComponent(v):'#/'},250)};
 function route(){const h=location.hash.replace('#/','').split('/');SORT='def';FFREE=FSALE=false;document.body.classList.toggle('onp',h[0]==='p');document.title='لافكسا | LAVXA';
- if(h[0]==='p')product(h[1]);else if(h[0]==='c')list(h[1]);else if(h[0]==='s')list('all',decodeURIComponent(h[1]||''));else if(h[0]==='f')favList();else if(h[0]==='t')trackPage(h[1]);else home();tabOn(h[0]);extras(h[0])}
+ if(h[0]==='p')product(h[1]);else if(h[0]==='c')list(h[1]);else if(h[0]==='s')list('all',decodeURIComponent(h[1]||''));else if(h[0]==='f')favList();else if(h[0]==='t')trackPage(h[1]);else if(h[0]==='aff')affPage();else home();tabOn(h[0]);extras(h[0])}
 function favList(){catsBar('none');const l=favs.map(id=>P.find(p=>p.id===id)).filter(Boolean);app.innerHTML=`<section class="sec"><h2>❤️ المفضلة (${l.length})</h2>${l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<div class="empty">لسه مفيش منتجات في المفضلة.<br>اضغط على القلب فوق أي منتج عشان تحفظه هنا.<br><a class="btn" href="#/s/" style="display:inline-block;margin-top:14px">تصفح المنتجات</a></div>'}</section>`;reveal();scrollTo(0,0)}
 const TSTEPS=[['new','تم استلام الطلب','📥'],['confirmed','تم تأكيد الطلب','✅'],['ship','جاري الشحن','🚚'],['done','تم التسليم','🎉']];
 function trackPage(pre){catsBar('none');document.title='تتبع طلبك | لافكسا';let last='';try{last=localStorage.getItem('lv_last')||''}catch(e){}
@@ -313,3 +316,46 @@ lb.onclick=e=>{if(e.target.id==='lbi'){lb.classList.toggle('z')}else close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();$('#drawer').classList.remove('open')}});
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.gal .main');if(!m)return;const im=m.querySelector('img');if(!im)return;$('#lbi').src=im.src;lb.hidden=false;document.body.classList.add('lbo')});
 })();
+
+/* ---- affiliate (marketers) ---- */
+const AFF_ST={new:'جديد',confirmed:'تم التأكيد',ship:'جاري الشحن',done:'تم التسليم',cancel:'ملغي'};
+async function affRpc(fn,body){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);try{const r=await fetch(LV.url+'/rest/v1/rpc/'+fn,{method:'POST',signal:ac.signal,headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify(body)});clearTimeout(tm);if(!r.ok)throw 0;return await r.json()}catch(e){clearTimeout(tm);return null}}
+function affBase(){return location.origin+location.pathname}
+function affCopy(t){const done=()=>toast('تم نسخ اللينك ✅');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fb());else fb();function fb(){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('انسخ اللينك يدويا')}a.remove()}}
+function affPage(){catsBar('none');document.title='اربح مع لافكسا | سوّق واكسب';let tok='';try{tok=localStorage.getItem('lv_aff')||''}catch(e){}
+ if(!tok){affAuth('up');return}
+ app.innerHTML='<section class="sec aff"><div class="empty">جاري التحميل...</div></section>';reveal();scrollTo(0,0);
+ affRpc('aff_me',{p_token:tok}).then(m=>{if(m===null){app.innerHTML='<section class="sec aff"><div class="tmsg">تعذر الاتصال دلوقتي. جرّب تاني بعد شوية.</div></section>';return}if(!m.ok){try{localStorage.removeItem('lv_aff')}catch(e){}affAuth('in');return}affDash(m,tok)})}
+function affAuth(mode){const up=mode==='up';
+ app.innerHTML=`<section class="sec aff"><h2>💰 سوّق مع لافكسا واكسب</h2><p class="small">سجّل مجانا في ثواني واحصل على لينك خاص بيك. أي طلب يتم من لينكك يتسجل باسمك تلقائيا، وبتاخد عمولة على كل طلب يتسلم.</p>
+ <div class="affsteps"><div><i>1</i>سجّل بياناتك</div><div><i>2</i>انسخ لينكك أو لينك أي منتج</div><div><i>3</i>انشره واكسب عمولة</div></div>
+ <div class="atabs"><button type="button" data-m="up" class="${up?'on':''}">حساب جديد</button><button type="button" data-m="in" class="${up?'':'on'}">تسجيل دخول</button></div>
+ <form id="af" class="form" autocomplete="off">${up?'<input id="an" placeholder="الاسم" aria-label="الاسم" maxlength="60">':''}<input id="ap" type="tel" inputmode="numeric" placeholder="رقم الموبايل (هتستلم عليه العمولة)" aria-label="رقم الموبايل"><input id="aw" type="password" placeholder="كلمة المرور (6 حروف أو أكتر)" aria-label="كلمة المرور" autocomplete="${up?'new-password':'current-password'}"><button class="btn" id="ab" type="submit">${up?'سجّل وخد لينكك':'دخول'}</button></form><div id="ar"></div>
+ <p class="small" style="margin-top:12px">العمولة بتتحسب بعد ما الطلب يتسلم للعميل، وبتتحول على رقم موبايلك. الطلبات الملغية أو اللي بتتعمل من رقمك أنت مش بتتحسب.</p></section>`;
+ document.querySelectorAll('.atabs button').forEach(b=>b.onclick=()=>affAuth(b.dataset.m));
+ $('#af').onsubmit=async e=>{e.preventDefault();const dg=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''),ph=dg($('#ap').value),pw=$('#aw').value,R=$('#ar');R.innerHTML='';
+  if(up&&$('#an').value.trim().length<2){toast('اكتب اسمك');return}
+  if(!/^01[0125]\d{8}$/.test(ph)){toast('رقم الموبايل غير صحيح (11 رقم يبدأ بـ 01)');return}
+  if(pw.length<6){toast('كلمة المرور 6 حروف على الأقل');return}
+  const b=$('#ab'),t0=b.textContent;b.disabled=true;b.textContent='ثواني...';
+  const j=up?await affRpc('aff_signup',{p_name:$('#an').value.trim(),p_phone:ph,p_pass:pw}):await affRpc('aff_login',{p_phone:ph,p_pass:pw});
+  b.disabled=false;b.textContent=t0;
+  if(!j){R.innerHTML='<div class="tmsg">تعذر الاتصال دلوقتي. جرّب تاني بعد شوية.</div>';return}
+  if(!j.ok){R.innerHTML=`<div class="tmsg">${esc(j.msg||'حصلت مشكلة')}</div>`;return}
+  try{localStorage.setItem('lv_aff',j.token)}catch(e){}affPage()};
+ reveal();scrollTo(0,0)}
+const affNz=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
+function affDash(m,tok){const base=affBase(),link=`${base}?ref=${m.code}`,num=x=>(+x||0).toLocaleString('ar-EG');
+ const card=(t,v,c)=>`<div class="ac ${c||''}"><small>${t}</small><b>${v}</b></div>`;
+ app.innerHTML=`<section class="sec aff"><div class="ahd"><h2>👋 أهلا ${esc(m.name)}</h2><button type="button" class="alo" id="alo">تسجيل خروج</button></div>
+ <div class="alink"><small>لينكك الخاص</small><input id="al" readonly value="${esc(link)}" aria-label="لينكك الخاص"><div class="arow"><button type="button" class="btn" id="acp">📋 نسخ اللينك</button><a class="btn s" id="ash" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('تسوق من لافكسا بأحسن الأسعار والدفع عند الاستلام: '+link)}">📤 مشاركة</a></div></div>
+ <p class="small">نسبة العمولة الحالية: <b>${num(m.rate)}%</b> من قيمة الطلب بعد تسليمه. لو عايز لينك لمنتج معين اختاره من تحت.</p>
+ <div class="agrid">${card('الطلبات',num(m.orders))}${card('الزيارات',num(m.clicks))}${card('قيد الانتظار',fmt(+m.pending||0))}${card('مستحقة (اتسلمت)',fmt(+m.payable||0),'g')}${card('اتصرفت لك',fmt(+m.paid||0))}</div>
+ <h3 class="ah3">🔗 لينك لمنتج معين</h3><input id="aq" class="search" style="width:100%;margin-bottom:10px" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج"><div id="apl"></div>
+ <h3 class="ah3">🧾 طلباتك</h3><div id="aol"></div><p class="small" style="margin-top:12px">العمولة بتتحسب لما الطلب يتسلم، وبتتحول على رقم موبايلك المسجل. بياناتك وبيانات العملاء بتفضل خاصة.</p></section>`;
+ const dr=()=>{const q=affNz($('#aq').value),l=P.filter(p=>!q||affNz(p.n).includes(q)).slice(0,20);$('#apl').innerHTML=l.map(p=>`<div class="apr"><img src="${p.img[0]}" alt="" loading="lazy"><div><b>${esc(p.n)}</b><small>${fmt(price(p))}</small></div><button type="button" class="btn s" data-id="${p.id}">نسخ</button></div>`).join('')||'<div class="empty">مفيش نتائج</div>';document.querySelectorAll('#apl button').forEach(b=>b.onclick=()=>affCopy(`${base}?ref=${m.code}#/p/${b.dataset.id}`))};
+ $('#aq').oninput=dr;dr();
+ const L=m.list||[];$('#aol').innerHTML=L.length?`<div class="aot">${L.map(o=>`<div class="ao ${o.status}"><b>LV-${o.no}</b><span>${new Date(o.at).toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo'})}</span><span class="aos">${AFF_ST[o.status]||o.status}</span><span>${fmt(+o.total)}</span><b class="acm">${o.status==='cancel'?'-':fmt(+o.comm)}${o.paid?' ✅':''}</b></div>`).join('')}</div>`:'<div class="empty">لسه مفيش طلبات من لينكك. انشر اللينك وهتظهر هنا.</div>';
+ $('#acp').onclick=()=>affCopy(link);$('#al').onclick=e=>e.target.select();
+ $('#alo').onclick=async()=>{await affRpc('aff_logout',{p_token:tok});try{localStorage.removeItem('lv_aff')}catch(e){}affPage()};
+ reveal();scrollTo(0,0)}
