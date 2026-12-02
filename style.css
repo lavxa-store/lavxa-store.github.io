@@ -32,7 +32,7 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{fon
 .trust div{background:var(--g);border-radius:18px;padding:18px;text-align:center;font-weight:700;transition:.3s}.trust div:hover{transform:translateY(-6px);background:#fff;box-shadow:0 14px 30px #0002}.trust i{display:block;font-size:30px;font-style:normal;margin-bottom:4px}
 .sec{max-width:1200px;margin:auto;padding:22px 14px}
 .sec h2{font-size:26px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:10px}.sec h2::before{content:"";width:6px;height:28px;background:var(--r);border-radius:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 20px #0001;transition:transform .25s,box-shadow .25s;cursor:pointer;position:relative;transform-style:preserve-3d}
 .card:hover{box-shadow:0 22px 44px #e20f2733}
 .card .im{aspect-ratio:1;overflow:hidden;background:var(--g)}.card img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.card:hover img{transform:scale(1.12)}
@@ -89,3 +89,72 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{fon
 .card.rv{transition:opacity .7s,transform .25s,box-shadow .25s}
 .logo img{animation:lg 5s ease-in-out infinite}@keyframes lg{50%{transform:scale(1.07) rotate(-2deg)}}
 .hero h1{animation:tg 4s ease-in-out infinite}@keyframes tg{50%{letter-spacing:2px;text-shadow:0 0 24px #e20f27}}
+
+/* ===== v2 effects ===== */
+.hero .pt{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:pt 9s linear infinite;bottom:-10px}
+.pt.p1{left:8%}.pt.p2{left:24%;animation-delay:-3s;width:4px;height:4px}.pt.p3{left:45%;animation-delay:-6s}.pt.p4{left:63%;animation-delay:-1.5s;width:4px;height:4px}.pt.p5{left:80%;animation-delay:-4.5s}.pt.p6{left:93%;animation-delay:-7s}
+@keyframes pt{to{transform:translateY(-560px) scale(.3);opacity:0}}
+.fp{position:absolute;width:74px;height:74px;border-radius:20px;overflow:hidden;border:2px solid #fff3;box-shadow:0 14px 34px #000a,0 0 24px #e20f2766;z-index:1;background:#222}
+.fp img{width:100%;height:100%;object-fit:cover}
+.f0{top:9%;left:6%;animation:fa 6s ease-in-out infinite}.f1{top:16%;right:5%;width:62px;height:62px;animation:fb 7s ease-in-out infinite}.f2{bottom:9%;left:8%;width:58px;height:58px;animation:fb 8s ease-in-out infinite -2s}.f3{bottom:12%;right:7%;animation:fa 7s ease-in-out infinite -3s}.f4{display:none}
+@keyframes fa{50%{transform:translateY(-22px) rotate(8deg)}}@keyframes fb{50%{transform:translateY(18px) rotate(-9deg)}}
+@media(min-width:760px){.fp{width:130px;height:130px;border-radius:28px}.f1,.f2{width:104px;height:104px}.f4{display:block;top:46%;left:20%;width:90px;height:90px;animation:fa 9s ease-in-out infinite -1s}.f0{left:12%}.f1{right:12%}.f3{right:15%}}
+.hero .word,.hero h1,.hero p,.hero .btn{position:relative;z-index:2}
+
+.trust div i{animation:fl 3s ease-in-out infinite}.trust div:nth-child(2) i{animation:wig 2.6s ease-in-out infinite}.trust div:nth-child(3) i{animation:drv 3s ease-in-out infinite}.trust div:nth-child(4) i{animation:pulse2 1.8s infinite}
+@keyframes wig{25%{transform:rotate(-14deg) scale(1.1)}75%{transform:rotate(14deg) scale(1.1)}}@keyframes drv{50%{transform:translateX(12px)}}@keyframes pulse2{50%{transform:scale(1.25)}}
+/* tiles: each moves differently */
+.tile{animation:gr 6s ease infinite}.tile span{animation:none;display:block}
+.tl-shoes span{animation:run 1.6s ease-in-out infinite}.tl-home span{animation:wig 3s ease-in-out infinite}.tl-acc span{animation:pulse2 2s infinite}.tl-med span{animation:beat 1.4s infinite}.tl-kids span{animation:jmp 1.3s ease-in-out infinite}.tl-cars span{animation:drv 2s ease-in-out infinite}.tl-care span{animation:spk 2.4s linear infinite}
+@keyframes run{50%{transform:translateX(10px) rotate(-12deg)}}@keyframes beat{15%{transform:scale(1.3)}30%{transform:scale(1)}45%{transform:scale(1.3)}}@keyframes jmp{50%{transform:translateY(-14px) rotate(10deg)}}@keyframes spk{to{transform:rotate(360deg) scale(1.1)}}
+.tl-shoes{background-image:linear-gradient(135deg,#e20f27,#5a000c,#e20f27)}.tl-home{background-image:linear-gradient(135deg,#f5a524,#b45309,#f5a524)}.tl-acc{background-image:linear-gradient(135deg,#0b1230,#4338ca,#0b1230)}.tl-med{background-image:linear-gradient(135deg,#0d9488,#064e3b,#0d9488)}.tl-kids{background-image:linear-gradient(135deg,#ff6b9a,#7c4dff,#ff6b9a)}.tl-cars{background-image:linear-gradient(135deg,#222,#666,#222)}.tl-care{background-image:linear-gradient(135deg,#f472b6,#be185d,#f472b6)}
+/* themed sections */
+.th{position:relative;overflow:hidden;margin:18px 0;padding:10px 0 18px}.th .sec{position:relative;z-index:2}.th .art{position:absolute;inset:0;z-index:1;pointer-events:none}
+.th .bn{margin-bottom:6px}.th .bn h2{margin-bottom:2px}.th .bn p{opacity:.8;font-weight:600}.th h2::before{background:currentColor}
+.th .card{box-shadow:0 8px 26px #0003}
+/* SHOES: dark + red speed lines, cards slide in from sides, diagonal */
+.th-shoes{background:linear-gradient(120deg,#0a0a0a,#2a0509 60%,#0a0a0a);color:#fff}
+.th-shoes .card{color:var(--t)}
+.th-shoes .sl{position:absolute;height:3px;width:40%;background:linear-gradient(90deg,transparent,#e20f27,transparent);top:20%;animation:slx 2.6s linear infinite;opacity:.8}.th-shoes .s2{top:48%;animation-delay:-1s;width:55%}.th-shoes .s3{top:74%;animation-delay:-1.8s}
+@keyframes slx{from{transform:translateX(-120%)}to{transform:translateX(300%)}}
+.shoe{position:absolute;width:150px;top:14px;left:14px;animation:shr 3.4s ease-in-out infinite;filter:drop-shadow(0 8px 12px #000)}@keyframes shr{50%{transform:translateX(22px) rotate(-6deg)}}
+.js .th-shoes .card.rv{opacity:0}.js .th-shoes .card.rv.in{opacity:1;animation:inR .7s cubic-bezier(.2,1.2,.4,1) both}.js .th-shoes .card.rv.in:nth-child(even){animation-name:inL}
+@keyframes inR{from{opacity:0;transform:translateX(70px) skewX(-8deg)}to{opacity:1;transform:none}}@keyframes inL{from{opacity:0;transform:translateX(-70px) skewX(8deg)}to{opacity:1;transform:none}}
+/* HOME: warm cream, bubbles rising, reverse marquee */
+.th-home{background:linear-gradient(180deg,#fff7e6,#ffe8c2);color:#5a3410}
+.bb{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#ffd28a88);animation:rise 9s ease-in infinite}.b1{left:8%;width:30px;height:30px}.th-home .b2{left:30%;width:18px;height:18px;animation-delay:-3s}.th-home .b3{left:62%;width:36px;height:36px;animation-delay:-5s}.th-home .b4{left:88%;width:22px;height:22px;animation-delay:-7s}
+@keyframes rise{to{transform:translateY(-420px) translateX(20px);opacity:0}}
+.lamp{position:absolute;left:16px;top:0;width:44px;transform-origin:top center;animation:swing 4s ease-in-out infinite}@keyframes swing{50%{transform:rotate(9deg)}}
+.th-home .card{color:var(--t)}
+/* ACC: deep navy, neon, scan line, bobbing */
+.th-acc{background:radial-gradient(circle at 70% 0,#1e1b6b,#060a1f 70%);color:#e6f7ff}.th-acc .card{color:var(--t);box-shadow:0 0 0 1px #4de1ff55,0 10px 30px #4de1ff22}
+.scan{position:absolute;left:0;right:0;height:80px;background:linear-gradient(transparent,#4de1ff22,transparent);animation:scn 5s linear infinite}@keyframes scn{from{top:-80px}to{top:100%}}
+.ring{position:absolute;border:2px solid #4de1ff55;border-radius:50%;animation:rg 4s ease-out infinite}.r1{width:120px;height:120px;left:2%;top:6px}.r2{width:200px;height:200px;right:-40px;top:20px;animation-delay:-2s}@keyframes rg{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+.ph{position:absolute;width:36px;left:8%;top:10px;animation:fl 4s ease-in-out infinite;filter:drop-shadow(0 0 10px #4de1ff)}
+/* KIDS: pastel, balloons and stars, wavy cards */
+.th-kids{background:linear-gradient(180deg,#fff0f6,#e8f9ff 50%,#fff9db)}
+.bl{position:absolute;width:34px;animation:bf 7s ease-in-out infinite}.l1{left:6%;top:20px}.l2{left:30%;top:6px;animation-delay:-2s}.l3{left:48%;top:30px;animation-delay:-4s}@keyframes bf{50%{transform:translateY(-22px) rotate(8deg)}}
+.st{position:absolute;color:#ffb300;font-size:22px;animation:tw 2.4s ease-in-out infinite}.t1{left:25%;top:14px}.t2{left:10%;top:44px;animation-delay:-.8s}.t3{left:55%;top:8px;animation-delay:-1.6s}@keyframes tw{50%{transform:scale(1.7) rotate(40deg);opacity:.4}}
+.th-kids .card{border:3px solid #fff;box-shadow:0 10px 24px #ff6b9a44}
+/* MED: clean white/teal, ECG line drawing, glow pulse */
+.th-med{background:linear-gradient(180deg,#f0fdfa,#ccfbf1);color:#064e3b}.th-med .card{color:var(--t)}
+.ecg{position:absolute;left:0;bottom:6px;width:100%;height:46px;opacity:.55}.ecg polyline{stroke-dasharray:1000;stroke-dashoffset:1000;animation:ecg 4s linear infinite}@keyframes ecg{to{stroke-dashoffset:0}}
+.cr{position:absolute;color:#14b8a6;font-size:28px;font-weight:900;animation:rise 8s ease-in infinite;bottom:-20px;opacity:.5}.c1{left:12%}.c2{left:55%;animation-delay:-3s}.c3{left:85%;animation-delay:-6s}
+.row.glow .card{animation:gl2 2.6s ease-in-out infinite}@keyframes gl2{50%{box-shadow:0 0 0 3px #14b8a6,0 12px 34px #14b8a655}}
+/* CARS: graphite, road, car driving across, slow marquee */
+.th-cars{background:linear-gradient(180deg,#1b1d22,#0d0e11);color:#fff}.th-cars .card{color:var(--t)}
+.road{position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 60px);opacity:.35;animation:rd .8s linear infinite}@keyframes rd{to{background-position:60px 0}}
+.th-cars .car{position:absolute;width:84px;top:6px;animation:dr 9s linear infinite}@keyframes dr{from{transform:translateX(-120px)}to{transform:translateX(110vw)}}
+.sp{position:absolute;height:2px;background:#fff6;width:60px;animation:slx 1.4s linear infinite}.sp1{top:24px}.sp2{top:46px;animation-delay:-.5s}.sp3{top:66px;animation-delay:-.9s}
+/* CARE: rose gold, twinkling sparkles, shimmer sweep */
+.th-care{background:linear-gradient(135deg,#fff1f2,#fde4ec 50%,#fff7ed);color:#9d174d}.th-care .card{color:var(--t)}
+.sq{position:absolute;color:#e9a3b8;font-size:24px;animation:tw 2.2s ease-in-out infinite}.q1{left:8%;top:16px}.q2{left:30%;top:50px;animation-delay:-.7s}.q3{left:55%;top:10px;animation-delay:-1.4s}.q4{left:78%;top:44px;animation-delay:-.4s}.q5{left:92%;top:14px;animation-delay:-1.8s}
+.row.shim{overflow-x:auto}.row.shim .card::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:sh 3.4s infinite}
+/* steps */
+.stps{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center}.stp{flex:1;min-width:130px;text-align:center;background:var(--g);border-radius:20px;padding:18px 10px;font-weight:700}
+.stp em{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 8px;border-radius:50%;background:var(--r);color:#fff;font-style:normal;font-weight:900;animation:pulse 2.4s infinite}.stp:nth-of-type(2) em{animation-delay:.6s}.stp:nth-of-type(3) em{animation-delay:1.2s}.stp:nth-of-type(4) em{animation-delay:1.8s}
+.lnk{flex:0 0 34px;height:4px;background:linear-gradient(90deg,var(--r) 50%,#ddd 50%);background-size:200% 100%;animation:ln 2s linear infinite}@keyframes ln{to{background-position:-200% 0}}
+@media(max-width:760px){.lnk{display:none}.stp{flex:1 1 44%;margin:5px}}
+.js .th .bn.rv{transform:translateX(40px)}.js .th .bn.rv.in{transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .rv{opacity:1!important;transform:none!important}}
+@media(max-width:760px){.hero{padding-top:118px}.f0{top:4%}.f1{top:5%}}
