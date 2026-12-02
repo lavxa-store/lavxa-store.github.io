@@ -211,7 +211,7 @@ body.addEventListener('click',e=>{if(e.target.closest('.wpc'))open(false)});
 
 /* v5 slow wordmark: different pattern each cycle, circling the banner */
 (function(){
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches||innerWidth<761)return;
 function go(){const w=document.querySelector('.word');if(!w||w.dataset.on)return;w.dataset.on=1;
  const hero=w.closest('.hero'),L=[...w.children];let W=0,H=0,home=[];
  const meas=()=>{W=hero.clientWidth;H=hero.clientHeight;home=L.map(s=>({x:w.offsetLeft+s.offsetLeft+s.offsetWidth/2-W/2,y:w.offsetTop+s.offsetTop+s.offsetHeight/2-H/2}))};
