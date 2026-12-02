@@ -64,7 +64,7 @@ function list(k,q){catsBar(k);let base=P;if(k&&k!=='all')base=base.filter(p=>p.c
 function product(id){const p=P.find(x=>x.id===id);if(!p){location.hash='#/';return}catsBar(p.c);let sel=p.o.map(()=>0),qty=1,cur=(p.o[0]&&p.o[0].imgs[0])||p.img[0];if(!p.img.includes(cur))p.img.push(cur);
  const off=p.s?Math.round((1-p.s/p.p)*100):0;document.title=p.n+' | لافكسا';
  const rel=P.filter(x=>x.c===p.c&&x.id!==p.id).slice(0,10);const relH=rel.length?`<section class="sec relw"><h2>منتجات مشابهة</h2><div class="row"><div class="trk">${rel.map(card).join('').split('card rv').join('card')}</div></div></section>`:'';
- const render=()=>{const rel=relH;app.innerHTML=`<div class="pg"><div class="gal"><div class="main"><img id="mi" src="${cur}" alt=""></div><div class="thumbs">${p.img.map(i=>`<img src="${i}" class="${i===cur?'on':''}" data-i="${i}">`).join('')}</div></div>
+ const render=()=>{const rel=relH;app.innerHTML=`<div class="pg"><div class="gal"><div class="main"><img id="mi" src="${cur}" alt=""></div><div class="thumbs">${p.img.map(i=>`<img src="${i}" alt="صورة المنتج" class="${i===cur?'on':''}" data-i="${i}">`).join('')}</div></div>
  <div><h1>${esc(p.n)} <span class="fv pf${favs.includes(p.id)?' on':''}" data-fv="${p.id}" role="button" aria-label="المفضلة"></span></h1><div class="pr" style="margin:10px 0"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s><span class="off" style="position:static">-${off}%</span>`:''}</div>
  ${p.o.map((o,i)=>`<div class="opt"><h4>${esc(o.name)}</h4><div class="chips">${o.values.map((v,j)=>`<button data-o="${i}" data-v="${j}" class="${sel[i]===j?'on':''}">${esc(v)}</button>`).join('')}</div></div>`).join('')}
  <div class="opt"><h4>الكمية</h4><div class="qty"><button id="mn">−</button><b id="qn">${qty}</b><button id="pl">+</button></div></div>
@@ -81,7 +81,7 @@ let COUP=null;function cust(){try{return JSON.parse(localStorage.getItem('lv_cus
 function drawCart(step){const b=$('#dbody');const cu=cust();
  if(!cart.length){b.innerHTML='<div class="empty">السلة فارغة</div>';return}
  const sub=cart.reduce((a,i)=>a+lineTotal(i),0),allFree=cart.every(i=>i.free);
- b.innerHTML=cart.map((i,x)=>`<div class="ci"><img src="${i.img}"><div><b>${esc(i.n)}</b><br><small>${esc(i.opts)}</small><br>${BUNS[i.id]&&lineTotal(i)!==i.price*i.q?`<s>${fmt(i.price*i.q)}</s> `:''}${fmt(i.price)} × <span class="cq"><button data-m="${x}" aria-label="تقليل">−</button><b>${i.q}</b><button data-a="${x}" aria-label="زيادة">+</button></span>${BUNS[i.id]&&lineTotal(i)!==i.price*i.q?`<br><b class="bno">عرض الكمية: ${fmt(lineTotal(i))}</b>`:''}</div><button data-x="${x}" class="rm">🗑</button></div>`).join('')+
+ b.innerHTML=cart.map((i,x)=>`<div class="ci"><img src="${i.img}" alt="" loading="lazy"><div><b>${esc(i.n)}</b><br><small>${esc(i.opts)}</small><br>${BUNS[i.id]&&lineTotal(i)!==i.price*i.q?`<s>${fmt(i.price*i.q)}</s> `:''}${fmt(i.price)} × <span class="cq"><button data-m="${x}" aria-label="تقليل">−</button><b>${i.q}</b><button data-a="${x}" aria-label="زيادة">+</button></span>${BUNS[i.id]&&lineTotal(i)!==i.price*i.q?`<br><b class="bno">عرض الكمية: ${fmt(lineTotal(i))}</b>`:''}</div><button data-x="${x}" class="rm">🗑</button></div>`).join('')+
  `<div class="cpn"><input id="cc" placeholder="كود خصم (لو معاك)" aria-label="كود خصم" value="${COUP?esc(COUP.code):''}" autocomplete="off"><button type="button" id="ca">تطبيق</button></div><div id="cm" class="small cmsg"></div><div class="sum" id="cdr" style="display:none"><span>خصم <b id="ccn"></b></span><span id="cdv"></span></div><div class="sum"><span>المجموع</span><span id="ctot">${fmt(sub)}</span></div><p class="small">💵 الدفع عند الاستلام · 🔍 معاينة قبل الاستلام<br>${allFree?'الشحن مجاني 🚚':'سيتم تأكيد تكلفة الشحن مع خدمة العملاء قبل التوصيل'}</p>
  <div class="form"><input id="fn" placeholder="الاسم بالكامل" autocomplete="name" value="${esc(cu.n||'')}"><input id="fp" type="tel" placeholder="رقم الموبايل" autocomplete="tel" value="${esc(cu.p||'')}"><input id="fg" placeholder="المحافظة" value="${esc(cu.g||'')}"><textarea id="fa" rows="2" placeholder="العنوان بالتفصيل">${esc(cu.a||'')}</textarea></div>
  <button class="wab" id="send">إرسال الطلب عبر واتساب 💬</button><p class="small" style="text-align:center;margin-top:10px"><a class="tlink" href="#/t" onclick="this.closest('.drawer').classList.remove('open')">📦 عندك طلب؟ تتبعه من هنا</a></p>`;
@@ -125,14 +125,17 @@ function trackPage(pre){catsBar('none');document.title='تتبع طلبك | لا
  reveal();scrollTo(0,0)}
 function tabOn(k){const m={'':'h','c':'p','s':'p','f':'f'}[k||''];document.querySelectorAll('#tabs [data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===m))}
 function boot(){route();addEventListener('hashchange',route)}
+const BADIMG=['2401cc5faa5bdb2339b3525e_1783036383','57cfd6885ef2dd2a66fc1650_1783035782','cc70289e41e0d9bd231d878b_1783167362'];
+function cleanP(L){const ok=u=>u&&!BADIMG.some(b=>u.includes(b));return L.map(p=>{try{const im=(p.img||[]).filter(ok);p.img=im.length?im:(p.img||[]);(p.o||[]).forEach(o=>{if(o.imgs)o.imgs=o.imgs.filter(ok)})}catch(e){}return p})}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.style.visibility='hidden'}},true);
 async function load(){
  document.documentElement.classList.add('js');
  let local=null;
  try{local=await (await fetch('products.json',{cache:'no-cache'})).json()}catch(e){}
- if(local&&local.length){P=local;save();boot()}
+ if(local&&local.length){P=cleanP(local);save();boot()}
  let remote=null;
  if(window.LV&&LV.url){try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),7000);const r=await fetch(LV.url+'/rest/v1/products?select=data,sort&active=eq.true&order=sort.asc&limit=1000',{headers:{apikey:LV.key},signal:ac.signal});clearTimeout(t);if(r.ok){const j=await r.json();if(j.length)remote=j.map(x=>x.data)}}catch(e){}}
- if(remote){const first=!P.length;P=remote;save();if(first)boot();else if(!location.hash.startsWith('#/t'))route()}
+ if(remote){const first=!P.length;P=cleanP(remote);save();if(first)boot();else if(!location.hash.startsWith('#/t'))route()}
  if(!P.length){app.innerHTML='<div class="empty">تعذر تحميل المنتجات. تأكد من الاتصال بالإنترنت وحدّث الصفحة.</div>'}
 }
 window.addEventListener('error',()=>{if(!app.children.length)app.innerHTML='<div class="empty">حدث خطأ في التحميل. حدّث الصفحة.</div>'});
