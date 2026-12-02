@@ -358,3 +358,15 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 @media(max-width:760px){.tbar{margin-inline:-2px}}
 
 .tbar{flex-wrap:wrap;overflow:visible}
+
+.trk{max-width:560px}.tform{margin:0}.tmsg{margin-top:14px;padding:14px;border-radius:14px;background:#fff1f2;color:#b00020;font-weight:700;text-align:center}
+.tcard{margin-top:16px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 24px #0001}.tcard .th{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:18px}.tcard .th small{color:#777;font-size:13px}
+.tsteps{list-style:none;margin:0;padding:0;position:relative}.tsteps li{display:flex;gap:14px;align-items:center;padding:10px 0;position:relative;color:#999}.tsteps li i{flex:none;width:44px;height:44px;border-radius:50%;background:#eee;display:grid;place-items:center;font-style:normal;font-size:20px;filter:grayscale(1);position:relative;z-index:1}
+.tsteps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:21px;top:44px;bottom:-10px;width:3px;background:#e5e5e8}.tsteps li.ok:not(:last-child)::after{background:var(--r)}
+.tsteps li b{display:block;font-size:16px}.tsteps li small{display:block;color:#888;font-size:12px;min-height:16px}
+.tsteps li.ok{color:var(--t)}.tsteps li.ok i{background:var(--r);filter:none}.tsteps li.now{color:var(--t)}.tsteps li.now i{background:var(--r);filter:none;box-shadow:0 0 0 6px #e20f2733;animation:tp 1.6s infinite}
+@keyframes tp{50%{box-shadow:0 0 0 12px #e20f2711}}
+.tit{margin-top:12px;padding-top:12px;border-top:1px dashed #ddd;font-size:14px;line-height:1.9}.tit .tot{margin-top:6px;font-weight:800}
+.tcta{text-align:center;margin:22px 0 6px}.tlink{color:var(--r);font-weight:800;text-decoration:underline}
+.ono{background:#fff1f2;border:2px dashed var(--r);border-radius:16px;padding:12px;margin:10px 0}.ono b{display:block;font-size:30px;color:var(--r);letter-spacing:1px;direction:ltr}.ono small{display:block;color:#666}
+@media(prefers-reduced-motion:reduce){.tsteps li.now i{animation:none}}
