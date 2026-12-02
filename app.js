@@ -132,11 +132,11 @@ async function load(){
  if(local&&local.length){P=local;save();boot()}
  let remote=null;
  if(window.LV&&LV.url){try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),7000);const r=await fetch(LV.url+'/rest/v1/products?select=data,sort&active=eq.true&order=sort.asc&limit=1000',{headers:{apikey:LV.key},signal:ac.signal});clearTimeout(t);if(r.ok){const j=await r.json();if(j.length)remote=j.map(x=>x.data)}}catch(e){}}
- if(remote){const first=!P.length;P=remote;save();if(first)boot();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));else if(!location.hash||location.hash==='#/'||location.hash.startsWith('#/c/'))route()}
+ if(remote){const first=!P.length;P=remote;save();if(first)boot();else if(!location.hash.startsWith('#/t'))route()}
  if(!P.length){app.innerHTML='<div class="empty">تعذر تحميل المنتجات. تأكد من الاتصال بالإنترنت وحدّث الصفحة.</div>'}
 }
 window.addEventListener('error',()=>{if(!app.children.length)app.innerHTML='<div class="empty">حدث خطأ في التحميل. حدّث الصفحة.</div>'});
-load();
+load();if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* v4 hero wander + WhatsApp chat */
 (function(){
