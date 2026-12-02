@@ -163,7 +163,11 @@ function answer(raw){const q=nz(raw);if(!q)return{t:'اكتب سؤالك وأن�
  if(wantHow&&!wantShip&&!wantPay&&!wantInsp)out.push(FACT.how);
  const offers=has(q,'عرض عروض خصم خصومات تخفيض اوفر افضل احسن اقوي ارخص');
  const bun=has(q,'كميه قطعتين تلات كميات')||(/كريم|بقع|ازاله/.test(q)&&has(q,'عرض عروض خصم'));
- if(bun&&P.find(x=>x.id===FEAT)){const u=price(P.find(x=>x.id===FEAT));out.push(`عرض الكمية على كريم إزالة البقع: القطعة بـ ${fmt(u)}، قطعتين بـ ${fmt(BUN[2])}، و3 قطع بـ ${fmt(BUN[3])}، والشحن مجاني.`);prods=[P.find(x=>x.id===FEAT)]}
+ const bf=p=>{const b=BUNS[p.id],u=price(p);return `عرض الكمية على ${p.n}: القطعة بـ ${fmt(u)}`+[2,3].filter(n=>b[n]).map(n=>`، ${n===2?'قطعتين':'3 قطع'} بـ ${fmt(b[n][0])}${b[n][1]?' والشحن مجاني':''}`).join('')+'.'};
+ let bdone=false;
+ if(bun){let bp=/كريم|بقع|ازاله/.test(q)?[P.find(x=>x.id===FEAT)]:find(q,null,null).filter(p=>BUNS[p.id]).slice(0,3);bp=bp.filter(Boolean);
+  if(bp.length){bp.forEach(p=>out.push(bf(p)));prods=bp;bdone=true}
+  else{const L=P.filter(p=>BUNS[p.id]).slice(0,4);out.push('عندنا عروض كمية على '+Object.keys(BUNS).length+' منتج (قطعتين أو 3 قطع بسعر أوفر). دي بعضها:');prods=L;bdone=true}}
  const cat=catOf(q),mx=money(q);
  const isProd=!(wantShip||wantPay||wantInsp)||cat||mx;
  if(!prods.length&&isProd){
@@ -172,6 +176,7 @@ function answer(raw){const q=nz(raw);if(!q)return{t:'اكتب سؤالك وأن�
    if(prods.length&&!out.length)out.push(prods.length>1?'دي أقرب اختيارات لطلبك:':'ده المنتج اللي يناسب طلبك:');
    else if(prods.length)out.push('وكمان دي منتجات ممكن تعجبك:')}
  }
+ if(!bdone&&prods.length>0&&prods.length<=2)prods.filter(p=>BUNS[p.id]).forEach(p=>out.push(bf(p)));
  if(has(q,'سعر بكام ثمن')&&prods.length===1)out.push(`سعره ${fmt(price(prods[0]))}${prods[0].free?' والشحن مجاني':''}.`);
  if(!out.length&&!prods.length)return{t:'مش متأكد إني فهمت قصدك 🤔 جرّب تكتب اسم المنتج أو القسم (أحذية، أدوات منزلية، أطفال...) أو اسأل عن الشحن والدفع والمعاينة. وتقدر تكلم خدمة العملاء على واتساب من الزر تحت.',chips:['إيه أحسن العروض؟','الشحن والتوصيل','الدفع والمعاينة']};
  if(!prods.length&&isProd&&(cat||mx)&&!wantShip&&!wantPay&&!wantInsp)out.push(mx?`مفيش منتج يطابق ${fmt(mx)} في الفئة دي. جرّب ميزانية أعلى شوية أو اسألني عن قسم تاني.`:'ملقيتش منتج مطابق. جرّب كلمة تانية.');
@@ -182,7 +187,7 @@ function fmtAI(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\
 async function aiReply(txt){const qn=nz(txt);const cat=catOf(qn),mx=money(qn);let c=[];try{c=find(qn,cat,mx).slice(0,10)}catch(e){}
  const fp=P.find(x=>x.id===FEAT);if(fp&&/كريم|بقع|جزم|حذاء|احذي|تنظيف|عرض/.test(qn)&&!c.includes(fp))c.unshift(fp);c=c.slice(0,12);
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),32000);
- try{const r=await fetch(AI_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',apikey:LV.key,Authorization:'Bearer '+LV.key},body:JSON.stringify({messages:conv.slice(-8),products:c.map((p,i)=>({i,n:p.n,p:price(p),f:p.free?1:0}))})});
+ try{const r=await fetch(AI_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',apikey:LV.key,Authorization:'Bearer '+LV.key},body:JSON.stringify({messages:conv.slice(-8),products:c.map((p,i)=>({i,n:p.n+(BUNS[p.id]?' [عرض كمية: '+[2,3].filter(k=>BUNS[p.id][k]).map(k=>(k===2?'قطعتين ':'3 قطع ')+BUNS[p.id][k][0]+' جنيه'+(BUNS[p.id][k][1]?' شحن مجاني':'')).join('، ')+']':''),p:price(p),f:p.free?1:0}))})});
   clearTimeout(to);if(!r.ok)throw 0;const d=await r.json();if(!d.reply)throw 0;return{t:d.reply,c}}catch(e){clearTimeout(to);return null}}
 function ask(txt){txt=String(txt||'').trim();if(!txt)return;if(txt==='كلم خدمة العملاء'){goWA();return}
  txt=txt.slice(0,400);add('wme',esc(txt));hist.push(txt);inp.value='';chips.innerHTML='';
