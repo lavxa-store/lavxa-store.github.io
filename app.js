@@ -232,7 +232,7 @@ async function aiReply(txt){const qn=nz(txt);const cat=catOf(qn),mx=money(qn);le
  const fp=P.find(x=>x.id===FEAT);if(fp&&/كريم|بقع|جزم|حذاء|احذي|تنظيف|عرض/.test(qn)&&!c.includes(fp))c.unshift(fp);c=c.slice(0,12);
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),32000);
  try{const r=await fetch(AI_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',apikey:LV.key,Authorization:'Bearer '+LV.key},body:JSON.stringify({messages:conv.slice(-8),products:c.map((p,i)=>({i,n:p.n+(BUNS[p.id]?' [عرض كمية: '+[2,3].filter(k=>BUNS[p.id][k]).map(k=>(k===2?'قطعتين ':'3 قطع ')+BUNS[p.id][k][0]+' جنيه'+(BUNS[p.id][k][1]?' شحن مجاني':'')).join('، ')+']':''),p:price(p),f:p.free?1:0}))})});
-  clearTimeout(to);if(!r.ok)throw 0;const d=await r.json();if(!d.reply)throw 0;return{t:d.reply,c}}catch(e){clearTimeout(to);return null}}
+  clearTimeout(to);if(!r.ok)throw 0;const d=await r.json();if(!d.reply)throw 0;return{t:String(d.reply).replace(/(الأسعار|الاسعار)\s+شاملة\s+(الضريبة|الضرائب)\s*[،,.]?\s*(و)?/g,''),c}}catch(e){clearTimeout(to);return null}}
 function ask(txt){txt=String(txt||'').trim();if(!txt)return;if(txt==='كلم خدمة العملاء'){goWA();return}
  txt=txt.slice(0,400);add('wme',esc(txt));hist.push(txt);inp.value='';chips.innerHTML='';
  const th=add('wmsg wtyp','<i></i><i></i><i></i>');conv.push({role:'user',content:txt});
