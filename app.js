@@ -175,11 +175,12 @@ const stem=w=>w.replace(/^(وال|بال|لل|ال|و)(?=.{3,})/,'');
 const SYN={shoes:'حذاء احذيه جزمه جزم كوتشي كوتشيات حذاءي shoes sneakers شبشب صندل',home:'بيت منزل منزليه مطبخ تنظيف ادوات اداه',acc:'اكسسوار اكسسوارات الكترونيات موبايل سماعه سماعات شاحن ساعه كابل',med:'طبي طبيه رياضه رياضي صحه مساج',kids:'طفل اطفال العاب لعبه لعب ولد بنت اولاد',cars:'سياره سيارات عربيه عربية سياره',care:'عنايه تجميل كريم بشره شعر جمال مكياج'};
 const catOf=q=>{const t=q.split(' ').map(stem);for(const k in SYN){const w=SYN[k].split(' ').map(nz).map(stem);if(t.some(x=>x.length>2&&w.includes(x)))return k}return null};
 const money=q=>{const m=q.match(/(?:تحت|اقل من|اقل|لحد|ميزانيتي|ميزانيه|في حدود|حدود|max|under)\s*(\d{2,5})/)||q.match(/(\d{2,5})\s*(?:جنيه|ج)/);return m?+m[1]:null};
-function find(q,cat,max){const toks=q.split(' ').map(stem).filter(x=>x.length>2&&!STOP.has(x));
+function find(q,cat,max){const cw=cat==='shoes'?SYN[cat].split(' ').map(nz).map(stem):[];const toks=q.split(' ').map(stem).filter(x=>x.length>2&&!STOP.has(x)&&!cw.includes(x));
  let l=P.map(p=>{const n=nz(p.n).split(' ').map(stem);let s=0;toks.forEach(t=>{if(n.some(w=>w===t))s+=3;else if(n.some(w=>w.length>3&&t.length>3&&(w.startsWith(t)||t.startsWith(w))))s+=2});if(cat&&p.c===cat)s+=1.5;return{p,s}});
  if(max)l=l.filter(x=>price(x.p)<=max);
  const strong=l.filter(x=>x.s>=2).sort((a,b)=>b.s-a.s);
- if(strong.length)return strong.slice(0,3).map(x=>x.p);
+ const sc=cat?strong.filter(x=>x.p.c===cat||x.s>=3):strong;
+ if(sc.length)return sc.slice(0,3).map(x=>x.p);
  if(cat){return l.filter(x=>x.p.c===cat).sort((a,b)=>(b.p.s?1-b.p.s/b.p.p:0)-(a.p.s?1-a.p.s/a.p.p:0)).slice(0,3).map(x=>x.p)}
  return []}
 const STOP=new Set('عايز عاوز اريد ابغي محتاج ممكن لو سمحت انا في من علي عن مع هل ايه ايش كام بكام سعر اسعار عندكم عندك فيه يوجد ده دي دا هذا هذه عاوزه عايزه'.split(' ').map(nz).map(stem));
