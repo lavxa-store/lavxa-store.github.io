@@ -356,3 +356,5 @@ body{padding-bottom:64px}
 .gal .main{cursor:zoom-in}.lbo{overflow:hidden}
 a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #e20f27;outline-offset:2px}
 @media(max-width:760px){.tbar{margin-inline:-2px}}
+
+.tbar{flex-wrap:wrap;overflow:visible}
