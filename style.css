@@ -370,3 +370,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .tcta{text-align:center;margin:22px 0 6px}.tlink{color:var(--r);font-weight:800;text-decoration:underline}
 .ono{background:#fff1f2;border:2px dashed var(--r);border-radius:16px;padding:12px;margin:10px 0}.ono b{display:block;font-size:30px;color:var(--r);letter-spacing:1px;direction:ltr}.ono small{display:block;color:#666}
 @media(prefers-reduced-motion:reduce){.tsteps li.now i{animation:none}}
+
+.sold{position:absolute;inset-inline-end:10px;bottom:62px;background:#111;color:#fff;padding:3px 12px;border-radius:14px;font-size:12px;font-weight:800;z-index:3}
+.card:has(.sold) .im img{filter:grayscale(.8) opacity(.6)}.soldb{background:#999!important;box-shadow:none!important;cursor:not-allowed}
+.cpn{display:flex;gap:8px;margin:10px 0 4px}.cpn input{flex:1;min-width:0;border:2px dashed #ddd;border-radius:12px;padding:10px 12px;font:inherit;outline:0}.cpn input:focus{border-color:var(--r)}.cpn button{background:#111;color:#fff;border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:800;cursor:pointer}.cmsg{min-height:18px;font-weight:700}
