@@ -7,8 +7,9 @@ const price=p=>p.s||p.p;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 function save(){localStorage.setItem('lv_cart',JSON.stringify(cart));$('#cartN').textContent=cart.reduce((a,i)=>a+i.q,0)}
+const FEAT='d72796a4-1e2f-464c-92d1-af3b0425a998';
 function card(p){const off=p.s?Math.round((1-p.s/p.p)*100):0;
- return `<a class="card rv" href="#/p/${p.id}">${off?`<span class="off">-${off}%</span>`:''}<div class="im"><img loading="lazy" src="${p.img[0]}" alt="${esc(p.n)}"></div>${p.free?'<span class="fs">شحن مجاني</span>':''}<div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s>`:''}</div></div></a>`}
+ return `<a class="card rv${p.id===FEAT?' fcard':''}" href="#/p/${p.id}">${p.id===FEAT?'<span class="star">⭐ المنتج المميز</span>':''}${off?`<span class="off">-${off}%</span>`:''}<div class="im"><img loading="lazy" src="${p.img[0]}" alt="${esc(p.n)}"></div>${p.free?'<span class="fs">شحن مجاني</span>':''}<div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s>`:''}</div></div></a>`}
 function reveal(){setTimeout(()=>document.querySelectorAll('.rv').forEach(e=>e.classList.add('in')),2500);if(!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));return}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
  document.querySelectorAll('.card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-6px)`});c.addEventListener('mouseleave',()=>c.style.transform='')})}
@@ -28,14 +29,15 @@ function home(){catsBar('all');
  const sec=(k,t,sub,cls)=>{const l=by(k);if(!l.length)return '';return th(k,t,sub,cls==='grid'?`<div class="grid stag">${l.slice(0,10).map(card).join('')}</div>`:row(l,cls))};
  const tiles=CATS.slice(1).map(([k,n],i)=>`<a href="#/c/${k}" class="tile tl-${k} rv"><span>${['👟','🏠','🎧','🩺','🧸','🚗','✨'][i]}</span><b>${n}</b></a>`).join('');
  const fl=`<div class="orbit" id="wander">${CATS.slice(1).map(([k,n],i)=>{const p=P.find(x=>x.c===k&&x.img&&x.img[0]);return p?`<a class="ob" style="--i:${i}" href="#/c/${k}" aria-label="${n}"><img src="${p.img[0]}" alt="" loading="lazy" decoding="async"><em>${n}</em></a>`:''}).join('')}</div>`;
- const hot=P.filter(p=>p.s).map(p=>({p,o:Math.round((1-p.s/p.p)*100)})).sort((a,b)=>b.o-a.o).slice(0,10).map(x=>x.p);const maxOff=hot.length?Math.round((1-hot[0].s/hot[0].p)*100):0;
+ const fp=P.find(x=>x.id===FEAT);const hot0=P.filter(p=>p.s).map(p=>({p,o:Math.round((1-p.s/p.p)*100)})).sort((a,b)=>b.o-a.o).slice(0,10).map(x=>x.p);const maxOff=hot0.length?Math.round((1-hot0[0].s/hot0[0].p)*100):0;const hot=fp?[fp,...hot0.filter(x=>x.id!==FEAT)]:hot0;
+const featS=fp?`<section class="feat"><div class="fglow"></div><a class="fimg" href="#/p/${fp.id}"><img src="${fp.img[0]}" alt="${esc(fp.n)}" decoding="async"></a><div class="ftx"><span class="fbadge">⭐ المنتج المميز</span><h2>${esc(fp.n)}</h2><div class="fpr"><b>${fmt(price(fp))}</b>${fp.s?`<s>${fmt(fp.p)}</s>`:''}</div><div class="fchips"><span>🚚 شحن مجاني</span><span>💵 الدفع عند الاستلام</span><span>🔍 معاينة قبل الاستلام</span></div><a class="btn fbtn" href="#/p/${fp.id}">اطلب الآن</a></div></section>`:'';
  const promos=`<div class="promos"><div class="pm pm1 rv"><div class="coins"><i>💵</i><i>💵</i><i>💵</i></div><b>الدفع عند الاستلام</b><span>ادفع للمندوب لما الطلب يوصلك</span></div><div class="pm pm2 rv"><svg class="truck" viewBox="0 0 120 56"><rect x="4" y="10" width="68" height="30" rx="4" fill="#fff"/><path d="M72 18h24l14 14v8H72z" fill="#e20f27"/><circle cx="28" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="92" cy="44" r="8" fill="#111" stroke="#fff" stroke-width="2"/></svg><b>شحن مجاني</b><span>على منتجات لافكسا للتوفير</span></div><div class="pm pm3 rv"><div class="lens">🔍</div><b>معاينة قبل الاستلام</b><span>افتح الطلب وشوفه وانت مرتاح</span></div></div>`;
  const hotS=hot.length?`<section class="th th-hot"><div class="art" aria-hidden="true"><i class="fire f1"></i><i class="fire f2"></i><i class="fire f3"></i></div><div class="sec"><div class="bn rv"><h2>🔥 أقوى الخصومات</h2><p>خصم يصل إلى ${maxOff}% على منتجات مختارة</p></div>${row(hot,'bob')}</div></section>`:'';
  const ban=`<div class="mqb"><div class="mqt"><span>✦ شحن مجاني على لافكسا للتوفير</span><span>✦ الدفع عند الاستلام</span><span>✦ معاينة المنتج قبل الاستلام</span><span>✦ أسعار مميزة كل يوم</span><span>✦ شحن مجاني على لافكسا للتوفير</span><span>✦ الدفع عند الاستلام</span><span>✦ معاينة المنتج قبل الاستلام</span><span>✦ أسعار مميزة كل يوم</span></div></div>`;
  const steps=['اختار منتجك','ابعت الطلب على واتساب','بنأكد معاك','استلم وعاين وادفع'].map((s,i)=>`<div class="stp rv"><em>${i+1}</em><span>${s}</span></div>`).join('<i class="lnk"></i>');
  app.innerHTML=`<section class="hero"><div class="beam b1"></div><div class="beam b2"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid3d"></div><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><i class="pt p6"></i>${fl}
  <div class="word"><span>L</span><span>A</span><span>V</span><span>X</span><span>A</span></div><h1>كل احتياجاتك في مكان واحد</h1><p>أسعار مميزة · دفع عند الاستلام · معاينة قبل الاستلام</p><a class="btn" href="#/c/all">تسوق الآن</a></section>
- ${promos}
+ ${featS}${promos}
  <section class="sec"><h2 class="rv">تسوق حسب القسم</h2><div class="tiles">${tiles}</div></section>
  ${hotS}<section class="sec offers"><h2 class="rv">🔥 أحدث العروض</h2>${row(P.filter(p=>p.s).slice(0,16),'auto')}</section>
  ${ban}${sec('shoes','الأحذية','خطوة أسرع وأريح كل يوم','grid')}${sec('home','أدوات منزلية','بيتك أحلى وأسهل','auto rev')}${sec('acc','إكسسوارات وإلكترونيات','تكنولوجيا في إيدك','bob')}${sec('kids','الأطفال','لعب وتعليم وفرحة','wave')}${sec('med','منتجات طبية ورياضية','صحتك أولا','glow')}${sec('cars','السيارات','عربيتك تستاهل الأفضل','auto slow')}${sec('care','العناية والتجميل','لمسة جمال كل يوم','shim')}
@@ -118,4 +120,41 @@ const open=v=>{pn.classList.toggle('on',v);wa.classList.toggle('paused',v);if(v)
 wa.addEventListener('click',e=>{e.preventDefault();open(!pn.classList.contains('on'))});
 pn.querySelector('.wch button').onclick=()=>open(false);
 pn.querySelector('form').onsubmit=e=>{e.preventDefault();const t=inp.value.trim()||'أهلاً وسهلاً';window.open('https://wa.me/'+WAN+'?text='+encodeURIComponent(t),'_blank','noopener');inp.value='';open(false)};
+})();
+
+/* v5 slow wordmark: different pattern each cycle, circling the banner */
+(function(){
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function go(){const w=document.querySelector('.word');if(!w||w.dataset.on)return;w.dataset.on=1;
+ const hero=w.closest('.hero'),L=[...w.children];let W=0,H=0,home=[];
+ const meas=()=>{W=hero.clientWidth;H=hero.clientHeight;home=L.map(s=>({x:w.offsetLeft+s.offsetLeft+s.offsetWidth/2-W/2,y:w.offsetTop+s.offsetTop+s.offsetHeight/2-H/2}))};
+ meas();addEventListener('resize',meas);
+ const n=L.length,PI=Math.PI;
+ const pats=[
+  (i,th,rx,ry)=>({x:rx*Math.cos(2*PI*i/n+th),y:ry*Math.sin(2*PI*i/n+th)}),
+  (i,th,rx,ry)=>({x:(i/(n-1)*2-1)*rx,y:Math.sin(th*2+i*1.3)*ry*.7}),
+  (i,th,rx,ry)=>({x:(i/(n-1)*2-1)*rx*.9,y:(i/(n-1)*2-1)*ry*.9}),
+  (i,th,rx,ry)=>({x:rx*Math.sin(th+i*1.26),y:ry*Math.sin(2*th+i*1.26)}),
+  (i,th,rx,ry)=>({x:(i%2?1:-1)*rx*.75,y:(i/(n-1)*2-1)*ry}),
+  (i,th,rx,ry)=>{const r=(.25+i*.18);return{x:rx*r*Math.cos(th*2+i*1.5),y:ry*r*Math.sin(th*2+i*1.5)}},
+  (i,th,rx,ry)=>({x:(i/(n-1)*2-1)*rx,y:Math.abs(i-2)*ry*.5-ry*.5}),
+  (i,th,rx,ry)=>({x:[-1,1,0,-1,1][i]*rx*.85,y:[-1,-1,0,1,1][i]*ry*.85})
+ ];
+ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ const HOLD=3.5,OUT=4,ROAM=8,BACK=4,T=HOLD+OUT+ROAM+BACK;let t0=performance.now(),cyc=0,vis=true;
+ new IntersectionObserver(l=>{vis=l[0].isIntersecting}).observe(hero);
+ let lastP=-1;
+ function tick(now){if(!document.body.contains(w))return;if(vis&&!document.hidden){
+  let t=(now-t0)/1000;if(t>=T){t0=now;t=0;cyc++}
+  const pi=cyc%pats.length;
+  let s=0;if(t<HOLD)s=0;else if(t<HOLD+OUT)s=ease((t-HOLD)/OUT);else if(t<HOLD+OUT+ROAM)s=1;else s=1-ease((t-HOLD-OUT-ROAM)/BACK);
+  const rx=W*.4,ry=H*.36,th=(cyc*1.7)+now/1000*.28;
+  L.forEach((el,i)=>{const p=pats[pi](i,th,rx,ry),h=home[i];
+   const x=s*(p.x-h.x),y=s*(p.y-h.y);
+   el.style.translate=x.toFixed(1)+'px '+y.toFixed(1)+'px';
+   el.style.rotate=(s*Math.sin(now/1500+i*1.7)*35).toFixed(1)+'deg';
+   el.style.scale=(1-s*.3).toFixed(2)})}
+  requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)}
+new MutationObserver(go).observe(document.getElementById('app'),{childList:true});go();
 })();
