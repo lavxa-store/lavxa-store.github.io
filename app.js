@@ -125,8 +125,8 @@ function trackPage(pre){catsBar('none');document.title='تتبع طلبك | لا
  reveal();scrollTo(0,0)}
 function tabOn(k){const m={'':'h','c':'p','s':'p','f':'f'}[k||''];document.querySelectorAll('#tabs [data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===m))}
 function boot(){route();addEventListener('hashchange',route)}
-const BADIMG=['2401cc5faa5bdb2339b3525e_1783036383','57cfd6885ef2dd2a66fc1650_1783035782','cc70289e41e0d9bd231d878b_1783167362'];
-function cleanP(L){const ok=u=>u&&!BADIMG.some(b=>u.includes(b));return L.map(p=>{try{const im=(p.img||[]).filter(ok);p.img=im.length?im:(p.img||[]);(p.o||[]).forEach(o=>{if(o.imgs)o.imgs=o.imgs.filter(ok)})}catch(e){}return p})}
+const BADIMG=["2401cc5faa5bdb2339b3525e_1783036383", "57cfd6885ef2dd2a66fc1650_1783035782", "98a0aec34b29ba30842bcd55_1783166943", "cc70289e41e0d9bd231d878b_1783167362", "1786554158170-317468E8-4A60-4A4E-9D5C-EEE01AF37651", "1786554158172-A3C650ED-8805-406D-9F78-052595C43E4E", "1786554158181-051378e8-91ca-4f47-9dc7-53350e70de0d", "1786554158181-05ba1306-2e33-41e3-9f52-6eb41f39e93d", "1786637857348-73A8F6A4-EE5F-4CEA-A103-994BA90FB206", "1786637857349-1b69f0d5-d668-4cab-ab92-f9c8303f70df", "1786637857349-9DB8B3B8-8E9F-4D65-9419-FF4643B8A7F4", "1786637857349-efd556f1-31a3-45f8-9c57-edb143690d55", "1786956362571-1C1815BF-F158-4BA5-8AED-7F25570CEB69", "1786956362572-F98C27DA-FB75-45E1-BC7C-CC69425F5B76", "1786980403946-287AE6F9-6DBB-488D-8FAD-1518B3FA7858", "1786980403947-718CA7F9-5557-4687-881D-D02FFF3CA047", "1786980403947-IMG_6513", "1786980403948-IMG_6560"];
+function cleanP(L){const ok=u=>u&&!BADIMG.some(b=>u.includes(b));return L.map(p=>{try{const im=(p.img||[]).filter(ok);p.img=im;(p.o||[]).forEach(o=>{if(o.imgs)o.imgs=o.imgs.filter(ok)})}catch(e){}return p}).filter(p=>p.img&&p.img.length)}
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.style.visibility='hidden'}},true);
 async function load(){
  document.documentElement.classList.add('js');
