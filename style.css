@@ -388,10 +388,10 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .pdesc{margin:8px 0;color:#444;line-height:1.8;white-space:pre-line}
 
 /* ===== Digital products section ===== */
-.dtop{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px auto 0;max-width:1100px;padding:16px 22px;border-radius:20px;text-decoration:none;color:#fff;overflow:hidden;background:linear-gradient(120deg,#1a0533,#4c1d95,#7c3aed,#c026d3,#1a0533);background-size:300% 300%;animation:dgrad 8s ease infinite;box-shadow:0 10px 30px -10px #7c3aed88}
+.dtop{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px auto 0;max-width:1100px;padding:16px 22px;border-radius:20px;text-decoration:none;color:#fff;overflow:hidden;background:linear-gradient(120deg,#140303,#5c0a14,#e20f27,#ff5a5a,#140303);background-size:300% 300%;animation:dgrad 8s ease infinite;box-shadow:0 10px 30px -10px #e20f2788}
 .dtop b{font-size:20px;font-weight:900}
 .dtop .dt2{opacity:.92;font-size:14px}
-.dtop .dct{margin-inline-start:auto;background:#fff;color:#6d28d9;font-weight:800;padding:8px 16px;border-radius:999px;animation:dpulse 1.6s ease-in-out infinite;white-space:nowrap}
+.dtop .dct{margin-inline-start:auto;background:#fff;color:#e20f27;font-weight:800;padding:8px 16px;border-radius:999px;animation:dpulse 1.6s ease-in-out infinite;white-space:nowrap}
 .dsh{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff33 50%,transparent 60%);background-size:250% 100%;animation:dshine 3.2s linear infinite;pointer-events:none}
 .dic{display:flex;gap:4px}
 .dic i{font-style:normal;font-size:24px;display:inline-block;animation:dfloat 2.4s ease-in-out infinite}
@@ -400,7 +400,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 @keyframes dshine{0%{background-position:200% 0}100%{background-position:-100% 0}}
 @keyframes dfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes dpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-.dhero{position:relative;text-align:center;margin:18px auto;max-width:1100px;padding:60px 20px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(120deg,#1a0533,#4c1d95,#7c3aed,#c026d3,#1a0533);background-size:300% 300%;animation:dgrad 10s ease infinite}
+.dhero{position:relative;text-align:center;margin:18px auto;max-width:1100px;padding:60px 20px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(120deg,#140303,#5c0a14,#e20f27,#ff5a5a,#140303);background-size:300% 300%;animation:dgrad 10s ease infinite}
 .dhero h1{font-size:38px;font-weight:900;margin:10px 0 6px}
 .dhero p{opacity:.92;font-size:17px}
 .dhero .dic{justify-content:center}
@@ -411,12 +411,12 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .dtl .de{font-size:34px;animation:dfloat 2.6s ease-in-out infinite}
 .dtl b{font-size:16px;font-weight:800}
 .dtl em{font-style:normal;font-size:12px;opacity:.85}
-.dtl-dbook{background:linear-gradient(135deg,#6d28d9,#a855f7)}
-.dtl-dexcel{background:linear-gradient(135deg,#047857,#34d399)}
-.dtl-dword{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}
-.dtl-dother{background:linear-gradient(135deg,#be185d,#fb7185)}
-.dgb{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;z-index:2}
-.th-digi .art i.dst{position:absolute;border-radius:50%;background:radial-gradient(circle,#a855f766,transparent 70%);animation:dfloat 5s ease-in-out infinite}
+.dtl-dbook{background:linear-gradient(135deg,#191919,#3d0a12)}
+.dtl-dexcel{background:linear-gradient(135deg,#191919,#4a0c16)}
+.dtl-dword{background:linear-gradient(135deg,#191919,#2b0a10)}
+.dtl-dother{background:linear-gradient(135deg,#191919,#57101c)}
+.dgb{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#e20f27,#ff5a5a);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;z-index:2}
+.th-digi .art i.dst{position:absolute;border-radius:50%;background:radial-gradient(circle,#e20f2766,transparent 70%);animation:dfloat 5s ease-in-out infinite}
 .th-digi .dst.s1{width:120px;height:120px;top:-30px;inset-inline-start:8%}
 .th-digi .dst.s2{width:80px;height:80px;bottom:-20px;inset-inline-end:12%;animation-delay:1s}
 .th-digi .dst.s3{width:60px;height:60px;top:40%;inset-inline-end:40%;animation-delay:2s}
@@ -436,5 +436,5 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .dcob{background:#fff;border-radius:22px;max-width:430px;width:100%;padding:22px;position:relative;max-height:90vh;overflow-y:auto}
 .dcx{position:absolute;top:12px;inset-inline-end:12px;background:#f1f5f9;border:0;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
 .pbox{background:#faf5ff;border:2px solid #e9d5ff;border-radius:16px;padding:14px;margin-top:10px}
-.ipn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px dashed #a855f7;border-radius:12px;padding:10px 14px;font-size:15px}
-.cpb{background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:800;cursor:pointer}
+.ipn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px dashed #e20f27;border-radius:12px;padding:10px 14px;font-size:15px}
+.cpb{background:#e20f27;color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:800;cursor:pointer}
