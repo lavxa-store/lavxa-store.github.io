@@ -163,9 +163,10 @@ H.unshift(async(o,n)=>{if(!/(صفق|سافكا|safka|مورد)/.test(n))return f
   if(p.err){say('⚠️ طلب '+id+': '+esc(SUPERR(p.err)));return}
   return ask('أبعت طلب <b>'+id+'</b> لصفقة دلوقتي؟ ده <b>طلب حقيقي</b> هيتشحن للعميل.<br>'+supCalc(p.calc),async()=>{const r=await rpc('sup_forward',{p_order:id,p_send:true});
    if(r.err==='forwarding_off'){say('الإرسال متوقف. قول "فعّل إرسال الطلبات لصفقة" الأول.');return}
+   if(r.err==='not_confirmed'){say('⛔ العميل لسه مأكدش الطلب من المتجر. الطلب مش هيتبعت لصفقة غير بعد ما العميل يأكد بنفسه.');return}
    if(r.state==='sent')say('✅ اتبعت لصفقة. رقم الطلب عندهم: <b>'+esc(r.ext_serial||'')+'</b>');else if(r.state==='unknown')say('⚠️ مش متأكد إن الطلب وصل. <b>متبعتوش تاني</b>، راجع داشبورد صفقة الأول.');else say('❌ صفقة رفضت الطلب ('+esc(r.err||'')+'). مفيش تغيير عندهم.')},'✅ ابعته')}
  if(/(حال|وضع|اخر|ايه|حاله)/.test(n)&&/(طلب|ارسال|مورد)/.test(n)){const r=await rpc('sup_status');
-  say('وضع إرسال الطلبات للموردين: <b>'+({off:'متوقف',manual:'يدوي',auto:'تلقائي'}[r.mode]||r.mode)+'</b> · الموردين: '+(r.suppliers||[]).map(s=>esc(s.name)).join('، ')+(r.orders&&r.orders.length?'<br>'+r.orders.map(x=>'طلب '+x.order_id+' → '+(SUPST[x.state]||x.state)+(x.serial?' ('+esc(x.serial)+')':'')+(x.error?' · '+esc(SUPERR(x.error)):'')).join('<br>'):'<br>لسه مفيش طلبات اتجهزت.'));return}
+  say('وضع إرسال الطلبات للموردين: <b>'+({off:'متوقف',manual:'يدوي',auto:'تلقائي'}[r.mode]||r.mode)+'</b>'+(r.unconfirmed?' · ⏳ <b>'+r.unconfirmed+'</b> طلب مستني تأكيد العميل':'')+' · الموردين: '+(r.suppliers||[]).map(s=>esc(s.name)).join('، ')+(r.orders&&r.orders.length?'<br>'+r.orders.map(x=>'طلب '+x.order_id+' → '+(SUPST[x.state]||x.state)+(x.serial?' ('+esc(x.serial)+')':'')+(x.error?' · '+esc(SUPERR(x.error)):'')).join('<br>'):'<br>لسه مفيش طلبات اتجهزت.'));return}
  return false});
 H.push(async(o,n)=>{if(!has(n,/^(تراجع|رجع اخر|ارجع في اخر|الغي اخر|undo)/))return false;await doUndo()});
 H.push(async(o,n)=>{if(!has(n,/(ضيف|اضف|اضيف|اضافه|انشي|انشئ|اعمل|سجل|نزل|اضافة|عايز اضيف|عاوز اضيف|اضافة)\s*(لي|لى)?\s*(منتج|صنف|حاجه جديده)|منتج جديد/))return false;await startProd(o,n)});
