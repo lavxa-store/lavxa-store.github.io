@@ -102,9 +102,9 @@ function sfShow(res,q){const it=(res&&res.items)||[];if(!it.length){say('مال�
   const d=add('bot','<div style="display:flex;gap:10px;align-items:center">'+(x.image?'<img src="'+esc(x.image)+'" style="width:64px;height:64px;object-fit:cover;border-radius:10px">':'')+'<div><b>'+esc(x.name)+'</b><br>سعر صفقة: '+money(x.cost)+' · مخزون: '+x.stock+(x.active?'':' · <span style="color:#b00">موقوف</span>')+(sug?'<br><small>سعر البيع المقترح عندهم: '+money(sug)+'</small>':'')+(x.imported?'<br><small>✅ مستورد قبل كده</small>':'')+'</div></div>');
   if(!x.imported&&x.active&&x.stock>0){const b=document.createElement('button');b.className='ab';b.textContent='➕ استورد';b.onclick=()=>{ctx.sf={id:x.id,name:x.name,cost:x.cost,sug};say('تمام: <b>'+esc(x.name)+'</b>. اكتب <b>هامش ربحك بالجنيه</b> (يتضاف على سعر صفقة '+money(x.cost)+')'+(sug?' أو قول "المقترح" وأحط '+money(sug)+' زي ما صفقة موصية.':'.'))};d.appendChild(b)}})}
 async function sfCat(cat){const s=ctx.sf;ctx.sf=null;const r=await rpc('safka_import',{p_id:s.id,p_margin:s.margin,p_cat:cat});
- if(r&&r.err){say(r.err==='already'?'المنتج ده مستورد قبل كده.':'⚠️ صفقة مردتش ('+esc(r.err)+'). جرّب بعد شوية.');return}
+ if(r&&r.err){say(r.err==='already'?'المنتج ده مستورد قبل كده.':'⚠️ صفقة مردتش ('+esc(r.err)+'). جرّب بعد شوية.');return false}
  const u=getU();u.push({label:'استيراد '+s.name,inv:[{m:'DELETE',p:'/rest/v1/products?id=eq.'+r.id}],at:Date.now()});putU(u);await refresh();
- say('✅ اتضاف في المتجر: <b>'+esc(r.name)+'</b><br>سعر البيع عندك: <b>'+money(r.price)+'</b> · المخزون: '+r.stock+' (بيتحدّث تلقائي من صفقة كل 20 دقيقة، ولو خلص أو اتوقف عندهم بيتخفي لوحده).<br><small>تقدر تقولي "تراجع" لو عايز تشيله.</small>')}
+ say('✅ اتضاف في المتجر: <b>'+esc(r.name)+'</b><br>سعر البيع عندك: <b>'+money(r.price)+'</b> · المخزون: '+r.stock+' (بيتحدّث تلقائي من صفقة كل 20 دقيقة، ولو خلص أو اتوقف عندهم بيتخفي لوحده).<br><small>تقدر تقولي "تراجع" لو عايز تشيله.</small>');return true}
 H.unshift(async(o,n)=>{if(!ctx.sf||ctx.sf.margin!=null)return false;
  let m=null;if(/^(المقترح|مقترح|زي المقترح|زيهم)/.test(n)&&ctx.sf.sug)m=ctx.sf.sug-ctx.sf.cost;else{const x=n.match(/^\D{0,12}(\d+(?:\.\d+)?)\D{0,12}$/);if(x)m=+x[1]}
  if(m==null||!(m>=0)){if(/^(الغ|لا|خلاص|سيب)/.test(n)){ctx.sf=null;say('تمام، ملغي.');return}return false}
@@ -114,6 +114,33 @@ H.unshift(async(o,n)=>{if(!has(n,/(صفق[هة]|safka|سافكا)/))return false
  const m=o.match(/(?:صفق[ةه]|safka|سافكا)\s*(.*)$/i);let q=((m&&m[1])||'').replace(/(?:^|\s)(عن|على|اسمه|اسمها|بتاع|بتاعه|منتج|منتجات|دور|ابحث|وريني|اعرض|استورد|هات|جيب|فيها|عندهم)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
  if(!q){const pre=o.replace(/(?:صفق[ةه]|safka|سافكا).*$/i,'');const q2=pre.replace(/(استورد|ضيف|اضف|هات|جيب|دور|ابحث|وريني|اعرض|منتجات|منتج|من|عن|على|في|لي|ل)/g,' ').replace(/\s+/g,' ').trim();if(q2.length>1)q=q2}
  say('⏳ بدوّر في صفقة'+(q?' عن "'+esc(q)+'"':'')+'...');const r=await rpc('safka_search',{p_q:q,p_page:1});if(r&&r.err){say('⚠️ مقدرتش أوصل لصفقة دلوقتي ('+esc(r.err)+'). جرّب بعد شوية، ولو استمر ابعتلنا.');return}sfShow(r,q)});
+/* ---------- Safka trending suggestions (monthly job + on demand) ---------- */
+const SGNOTE='<small>ملحوظة: "تريند" هنا معناها ترشيح مني، مش أرقام مبيعات (صفقة مبتنشرش مبيعات). بختار المنتجات الجديدة اللي مخزونها كبير وعمولتها عالية ومش مستوردة عندك.</small>';
+const sgWhy=x=>'جديد من '+(x.age_days<=1?'النهاردة':x.age_days+' يوم')+' · مخزون '+x.stock+' · عمولة صفقة '+money(x.margin);
+function sgCard(){const s=ctx.sg;if(!s)return;const x=s.x;if(s.cat===undefined)s.cat=matchCat(nz(x.name));
+ add('bot','<div style="display:flex;gap:10px;align-items:center">'+(x.image?'<img src="'+esc(x.image)+'" style="width:84px;height:84px;object-fit:cover;border-radius:10px">':'')+'<div><b>🔥 '+esc(x.name)+'</b><br>سعر صفقة: '+money(x.cost)+' · مخزون: '+x.stock+'<br>هامشك: <b>'+money(s.margin)+'</b> ← سعر البيع: <b>'+money(x.cost+s.margin)+'</b>'+(x.sug?'<br><small>سعر البيع المقترح من صفقة: '+money(x.sug)+'</small>':'')+'<br>القسم المقترح: <b>'+esc(s.cat?catName(s.cat):'مش متأكد، هتختاره')+'</b><br><small>'+sgWhy(x)+'</small></div></div><div style="margin-top:6px">أضيفه؟ اضغط أو اكتب <b>موافق</b> / <b>لا</b></div>');
+ btns([[s.cat?'✅ أضفه في '+catName(s.cat):'✅ أضفه (اختار القسم)',()=>run(sgAdd)],['✏️ غيّر الهامش',()=>{s.askMargin=true;say('اكتب الهامش الجديد بالجنيه (الحالي '+money(s.margin)+').')}],['📂 قسم تاني',()=>btns(cats().map(c=>[c[1],()=>{s.cat=c[0];sgCard()}]))],['⏭️ تخطي',()=>run(sgSkip)]])}
+function sgNext(){ctx.sg=null;const x=(ctx.sgq||[]).shift();if(!x){say('خلصت الاقتراحات ✅. قولي <b>"اقترح منتج تريند"</b> في أي وقت وأجيبلك غيرهم.');return}ctx.sg={x,margin:x.margin,cat:undefined};sgCard()}
+function sgStart(list,intro){ctx.sgq=list.slice(0,5);say(intro+'<br>'+SGNOTE);sgNext()}
+async function sgAdd(){const s=ctx.sg;if(!s)return;if(!s.cat){say('يتحط في أنهي قسم؟');btns(cats().map(c=>[c[1],()=>{s.cat=c[0];run(sgAdd)}]));return}
+ ctx.sf={id:s.x.id,name:s.x.name,cost:s.x.cost,margin:s.margin};const ok=await sfCat(s.cat);if(ok){await rpc('safka_sugg_mark',{p_id:s.x.id,p_status:'added'});sgNext()}}
+async function sgSkip(){const s=ctx.sg;if(!s)return;await rpc('safka_sugg_mark',{p_id:s.x.id,p_status:'skipped'});say('تمام، اتخطّى.');sgNext()}
+async function sgPend(auto){const l=await rpc('safka_sugg_list');if(!Array.isArray(l)||!l.length)return 0;if(auto&&!ctx.sg)sgStart(l,'🔥 عندي <b>'+l.length+'</b> اقتراح منتج جديد من صفقة ليك:');return l.length}
+async function sgBadge(){const n=await sgPend(false);const t=document.querySelector('.tab[data-t=x]');if(t&&n)t.textContent='🤖 المساعد 🔥'+n}
+H.unshift(async(o,n)=>{if(ctx.sg){const s=ctx.sg;
+  if(s.askMargin){const x=n.match(/^\D{0,12}(\d+(?:\.\d+)?)\D{0,12}$/);if(x){s.margin=+x[1];s.askMargin=false;sgCard();return}if(/^(لا|الغ|خلاص)/.test(n)){s.askMargin=false;sgCard();return}return false}
+  if(/^(موافق|موافقه|ايوه|ايوا|اه|اها|اضفه|اضفها|ضيفه|ضيفها|ضيف|اضف|تمام|اوكي|اوك|ok|yes|y|يلا)(\s|$)/.test(n)){await sgAdd();return}
+  if(/^(لا|لأ|لا شكرا|تخطي|تخطى|skip|بلاش|سيبه|سيبها|التالي|الي بعده|no)(\s|$)/.test(n)){await sgSkip();return}}
+ return false});
+H.unshift(async(o,n)=>{const trend=/(اقترح|رشح|ترشيح|تريند|ترند|احسن|افضل|مميز|رايج|مقترح|الجديد|بتبيع|نصحني|انصحني)/;const sf=/(صفق|سافكا|safka)/;
+ if(!((sf.test(n)&&trend.test(n))||(/(اقترح|رشح|ترشيح|تريند|ترند)/.test(n)&&/(منتج|بضاع|صفق|تريند|ترند|حاج)/.test(n))))return false;
+ if(/(سعر|خصم|قسم|اسم|وصف|مخزون|صوره|لون)/.test(n)&&!sf.test(n))return false;
+ const rest=n.replace(/(اقترح|رشح|ترشيح|تريند|ترند|احسن|افضل|مميز|رايج|مقترح|الجديد|بتبيع|نصحني|انصحني|لي|لى|ليا|عليا|منتجات|منتج|بضاعه|حاجات|حاجه|ايه|اي|في|من|صفقه|سافكا|safka|هات|وريني|عايز|عاوز|ممكن|يا|محمد|شهر|الشهر|ده|دي|اللي|الي)/g,' ').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ if(rest.length>2)return false;
+ say('⏳ بدوّر في صفقة على أحسن المنتجات... ممكن ياخد نص دقيقة.');
+ const r=await rpc('safka_suggest',{p_n:3});if(r&&r.err){say('⚠️ مقدرتش أوصل لصفقة دلوقتي. جرّب بعد شوية.');return}
+ const l=await rpc('safka_sugg_list');if(!Array.isArray(l)||!l.length){say('مالقيتش منتجات جديدة تنفع دلوقتي (كلهم إما مستوردين أو اتقترحوا قبل كده أو مخزونهم قليل).');return}
+ sgStart(l,'لقيتلك <b>'+l.length+'</b> منتج من أحسن اللي في صفقة:')});
 H.push(async(o,n)=>{if(!has(n,/^(تراجع|رجع اخر|ارجع في اخر|الغي اخر|undo)/))return false;await doUndo()});
 H.push(async(o,n)=>{if(!has(n,/(ضيف|اضف|اضيف|اضافه|انشي|انشئ|اعمل|سجل|نزل|اضافة|عايز اضيف|عاوز اضيف|اضافة)\s*(لي|لى)?\s*(منتج|صنف|حاجه جديده)|منتج جديد/))return false;await startProd(o,n)});
 /* stock reports */
@@ -303,7 +330,7 @@ function build(){
   const tab=document.createElement('button');tab.className='tab';tab.dataset.t='x';tab.textContent='🤖 المساعد';const tp=document.querySelector('.top');tp.insertBefore(tab,tp.querySelector('.tab'));
   const v=document.createElement('div');v.id='vx';v.style.display='none';v.innerHTML='<div class="achat"><div class="chips2" id="ach"></div><div class="abox" id="abox"></div><div class="arow2"><button id="aat" title="صور">📎</button><button id="amic" title="صوت">🎤</button><textarea id="ain" rows="1" placeholder="اكتب أو قول اللي عايزه..."></textarea><button id="asd">➤</button></div><input type="file" id="afl" accept="image/*" multiple style="display:none"></div>';document.querySelector('.wrap').appendChild(v);
   box=v.querySelector('#abox');inp=v.querySelector('#ain');
-  const show=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));['p','o','s','c','a'].forEach(k=>{const e=document.getElementById('v'+k);if(e)e.style.display='none'});v.style.display='';if(!box.children.length)welcome()};
+  const show=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));['p','o','s','c','a'].forEach(k=>{const e=document.getElementById('v'+k);if(e)e.style.display='none'});v.style.display='';if(!box.children.length){welcome();run(()=>sgPend(true))}};
   tab.onclick=show;document.querySelectorAll('.tab').forEach(t=>{if(t!==tab)t.addEventListener('click',()=>{v.style.display='none'})});
   const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';inp.style.height='';handle(t)};
   v.querySelector('#asd').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px'};
@@ -314,6 +341,6 @@ function build(){
 function welcome(){say('أهلًا يا محمد 👋 أنا مساعد لافكسا. قولي اللي عايزه بكلامك العادي (كتابة أو بالصوت 🎤) وأنا أنفذه: منتجات، أسعار، مخزون، خصومات، كوبونات، أقسام، طلبات، مسوقين، شكل المتجر. أي حاجة هتتمسح أو تتغير على كذا منتج بسألك الأول، وتقدر تقول "تراجع" في أي وقت.<br><small>للصور: دوس 📎 وارفعها وبعدين قولي تعمل بيها إيه.</small>')}
 const wait=setInterval(()=>{if(document.querySelector('.top')&&document.querySelector('.wrap')&&typeof api==='function'){clearInterval(wait);build();const sv=window.start;}},200);
 /* load config after login */
-const w2=setInterval(()=>{try{if(typeof T!=='undefined'&&T&&box){clearInterval(w2);loadCfg()}}catch(e){}},700);
+const w2=setInterval(()=>{try{if(typeof T!=='undefined'&&T&&box){clearInterval(w2);loadCfg();run(sgBadge)}}catch(e){}},700);
 window.__lvAssist={nz,findProds,parseProd,matchCat,handle,H,setBox:b=>{box=b}};
 })();
