@@ -131,22 +131,28 @@ function digiPay(p){const old=document.querySelector('.dco');if(old)old.remove()
   const b=$('#dps');b.disabled=true;b.textContent='جاري تجهيز طلبك...';
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);const r=await fetch(LV.url+'/rest/v1/rpc/place_digital_order',{method:'POST',signal:ac.signal,headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_name:nm,p_phone:ph,p_items:[{id:p.id}],p_total:price(p),p_ref:refCode()})});clearTimeout(tm);
    if(!r.ok){const t=await r.text();throw new Error(t)}
-   const no=await r.json();
+   const jr=await r.json();const no=jr.no,amt=jr.amount;
    try{const cust=JSON.parse(localStorage.getItem('lv_cust')||'{}');cust.n=nm;cust.p=ph;localStorage.setItem('lv_cust',JSON.stringify(cust))}catch(e){}
-   payStep(ov,no,p,ph);
+   payStep(ov,no,p,ph,amt);
   }catch(e){b.disabled=false;b.textContent='متابعة للدفع ←';toast(e.message&&e.message.includes('too_many')?'طلبات كتير في وقت قصير. جرّب بعد شوية':'حصلت مشكلة. جرّب تاني')}}}
-function payStep(ov,no,p,ph){const amt=price(p);$('#dc1').innerHTML=`<div class="pdone">
+function payStep(ov,no,p,ph,amt){amt=amt||price(p);$('#dc1').innerHTML=`<div class="pdone">
  <h3 style="margin:0 0 6px">تم تجهيز طلبك ✅</h3>
  <div class="ono">رقم طلبك<b>LV-${no}</b></div>
  <div class="pbox">
-  <p style="margin:0 0 8px">حوّل بالضبط <b style="color:#7c3aed;font-size:18px">${fmt(amt)}</b> على انستاباي:</p>
+  <p style="margin:0 0 8px">حوّل <b style="color:#7c3aed;font-size:18px">${fmt(amt)}</b> بالضبط على انستاباي:</p>
   <div class="ipn"><b dir="ltr">${IPN}</b><button class="cpb" id="cpipn">نسخ</button></div>
   <a class="btn" style="background:#7c3aed;display:block;margin:10px 0" href="${IPNLINK}" target="_blank" rel="noopener">💳 الدفع من لينك انستاباي</a>
-  <p class="small" style="margin:0 0 6px">بعد التحويل ابعت صورة إثبات الدفع مع رقم طلبك على واتساب:</p>
-  <a class="btn" style="background:#2a9d4a;display:block" href="https://wa.me/201515353615?text=${encodeURIComponent('إثبات دفع انستاباي - طلب رقم LV-'+no)}" target="_blank" rel="noopener">📤 إرسال إثبات الدفع واتساب</a>
-  <p class="small" style="margin:10px 0 0">أول ما الدفع يتأكد، زر التحميل هيتفعل في <a class="tlink" href="#/t/${no}" onclick="this.closest('.dco').remove()">📦 تتبع طلبك</a></p>
+  <p class="small" style="margin:0">⚡ الدفع بيتأكد تلقائيًا خلال دقيقة من وصول المبلغ — مش محتاج تبعت أي إثبات. مهم تحوّل المبلغ بالضبط بالقروش زي ما هو مكتوب.</p>
+  <p class="small" style="margin:8px 0 0">الحالة: <b id="dpayst">بانتظار الدفع ⏳</b></p>
  </div></div>`;
- const cp=$('#cpipn');cp.onclick=()=>{try{navigator.clipboard.writeText(IPN)}catch(e){}cp.textContent='تم ✅'}}
+ const cp=$('#cpipn');cp.onclick=()=>{try{navigator.clipboard.writeText(IPN)}catch(e){}cp.textContent='تم ✅'};
+ let tries=0;const iv=setInterval(async()=>{tries++;if(tries>30){clearInterval(iv);return}
+  try{const rr=await fetch(LV.url+'/rest/v1/rpc/track_order',{method:'POST',headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_no:no,p_phone:ph})});const jj=await rr.json();
+  if(jj&&jj.found&&jj.pd){clearInterval(iv);digiPaidBox(document.getElementById('dc1'),no,ph)}}catch(e){}},20000)}
+function digiPaidBox(el,no,ph){if(!el)return;el.innerHTML=`<div class="pdone"><h3 style="margin:0 0 6px">تم تأكيد الدفع ✅</h3><div class="ono">طلب رقم<b>LV-${no}</b></div><button class="btn" id="ddl" style="background:#7c3aed;font-size:17px">⬇️ تحميل الملف</button><p class="small" style="margin-top:8px">الرابط شغال 10 دقايق — لو خلص، افتح صفحة تتبع الطلب واطلب رابط جديد.</p></div>`;const b=$('#ddl');if(b)b.onclick=()=>digiDownload(no,ph,b)}
+async function digiDownload(no,ph,btn){btn.disabled=true;btn.textContent='جاري تجهيز رابط التحميل...';
+ try{const r=await fetch(LV.url+'/functions/v1/digital-download',{method:'POST',headers:{apikey:LV.key,Authorization:'Bearer '+LV.key,'Content-Type':'application/json'},body:JSON.stringify({no:no,phone:ph})});const j=await r.json();
+  if(j&&j.url){window.open(j.url,'_blank');btn.disabled=false;btn.textContent='⬇️ تحميل الملف'}else{btn.disabled=false;btn.textContent=j&&j.error==='unpaid'?'الدفع لم يتأكد بعد ⏳':'حصلت مشكلة. جرّب تاني'}}catch(e){btn.disabled=false;btn.textContent='حصلت مشكلة. جرّب تاني'}}
 function openCart(){$('#drawer').classList.add('open');drawCart()}
 let COUP=null;function cust(){try{return JSON.parse(localStorage.getItem('lv_cust')||'{}')}catch(e){return {}}}
 function drawCart(step){const b=$('#dbody');const cu=cust();
@@ -195,8 +201,9 @@ function trackPage(pre){catsBar('none');document.title='تتبع طلبك | لا
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);const r=await fetch(LV.url+'/rest/v1/rpc/track_order',{method:'POST',signal:ac.signal,headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_no:+n,p_phone:ph})});clearTimeout(tm);if(!r.ok)throw 0;const j=await r.json();
    if(!j.found){R.innerHTML=`<div class="tmsg">${j.locked?'محاولات كتير. جرّب تاني بعد ربع ساعة.':'مفيش طلب بالبيانات دي. اتأكد من رقم الطلب ورقم الموبايل وحاول تاني.'}</div>`}
    else if(j.k==='digital'){const fd=x=>x?new Date(x).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}):'';
-    R.innerHTML=`<div class="tcard"><div class="th"><b>طلب LV-${j.no}</b><small>${fd(j.created_at)}</small></div><div style="margin:8px 0">${(j.items||[]).map(i=>`<div>📥 ${esc(i.n)}</div>`).join('')}</div>`+(j.pd?`<div class="tmsg" style="background:#e8f9ee;color:#1e7e34">تم تأكيد الدفع ✅ زر التحميل هيظهر هنا فور تجهيز ملفك.</div>`:`<div class="tmsg" style="background:#fff8e1;color:#8a6d00">بانتظار تأكيد الدفع ⏳</div><div class="pbox" style="margin-top:10px"><p style="margin:0 0 8px">حوّل <b>${fmt(j.total)}</b> على انستاباي:</p><div class="ipn"><b dir="ltr">${IPN}</b><button class="cpb" id="cpipn2">نسخ</button></div><a class="btn" style="background:#7c3aed;display:block;margin:10px 0" href="${IPNLINK}" target="_blank" rel="noopener">💳 الدفع من لينك انستاباي</a><a class="btn" style="background:#2a9d4a;display:block" href="https://wa.me/201515353615?text=${encodeURIComponent('إثبات دفع انستاباي - طلب رقم LV-'+j.no)}" target="_blank" rel="noopener">📤 إرسال إثبات الدفع واتساب</a></div>`)+`</div>`;
-    const c2=$('#cpipn2');if(c2)c2.onclick=()=>{try{navigator.clipboard.writeText(IPN)}catch(e){}c2.textContent='تم ✅'}}
+    R.innerHTML=`<div class="tcard"><div class="th"><b>طلب LV-${j.no}</b><small>${fd(j.created_at)}</small></div><div style="margin:8px 0">${(j.items||[]).map(i=>`<div>📥 ${esc(i.n)}</div>`).join('')}</div>`+(j.pd?`<div class="tmsg" style="background:#e8f9ee;color:#1e7e34">تم تأكيد الدفع ✅</div><button class="btn" id="ddl" style="background:#7c3aed;display:block;margin:12px 0;font-size:17px">⬇️ تحميل الملف</button>`:`<div class="tmsg" style="background:#fff8e1;color:#8a6d00">بانتظار تأكيد الدفع ⏳</div><div class="pbox" style="margin-top:10px"><p style="margin:0 0 8px">حوّل <b>${fmt(j.pa||j.total)}</b> بالضبط على انستاباي:</p><div class="ipn"><b dir="ltr">${IPN}</b><button class="cpb" id="cpipn2">نسخ</button></div><a class="btn" style="background:#7c3aed;display:block;margin:10px 0" href="${IPNLINK}" target="_blank" rel="noopener">💳 الدفع من لينك انستاباي</a><p class="small" style="margin:0">⚡ الدفع بيتأكد تلقائيًا خلال دقيقة من وصول المبلغ — مهم تحوّل المبلغ بالضبط بالقروش زي ما هو مكتوب.</p></div>`)+`</div>`;
+    const c2=$('#cpipn2');if(c2)c2.onclick=()=>{try{navigator.clipboard.writeText(IPN)}catch(e){}c2.textContent='تم ✅'};
+    const dl=$('#ddl');if(dl)dl.onclick=()=>digiDownload(j.no,ph,dl)}
    else{const at={};(j.log||[]).forEach(x=>at[x.s]=x.at);const fd=x=>x?new Date(x).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}):'';
     const cur=TSTEPS.findIndex(x=>x[0]===j.status);
     R.innerHTML=`<div class="tcard"><div class="th"><b>طلب LV-${j.no}</b><small>${fd(j.created_at)}</small></div>`+(j.status==='cancel'?`<div class="tmsg">تم إلغاء الطلب${at.cancel?' · '+fd(at.cancel):''}. لو ده غلط كلمنا على واتساب.</div>`:`<ol class="tsteps">${TSTEPS.map((x,i)=>`<li class="${i<cur?'ok':i===cur?'now':''}"><i>${x[2]}</i><div><b>${x[1]}</b><small>${i<=cur?fd(at[x[0]]):''}</small></div></li>`).join('')}</ol>`)+`${j.cc?'<div class="tmsg" style="color:#2a9d4a;font-weight:800">✅ أكدت طلبك</div>':(j.status==='new'?'<button class="wab" id="cfmT" type="button" style="margin:8px 0">✅ تأكيد الطلب</button>':'')}`+`<div class="tit">${(j.items||[]).map(i=>`<div>• ${esc(i.n)}${i.opts?' ('+esc(i.opts)+')':''} × ${i.q}</div>`).join('')}<div class="tot">المجموع: ${fmt(j.total)} · الدفع عند الاستلام</div></div></div>`;
