@@ -143,6 +143,30 @@ H.unshift(async(o,n)=>{const trend=/(اقترح|رشح|ترشيح|تريند|ت�
  const r=await rpc('safka_suggest',{p_n:3});if(r&&r.err){say('⚠️ مقدرتش أوصل لصفقة دلوقتي. جرّب بعد شوية.');return}
  const l=await rpc('safka_sugg_list');if(!Array.isArray(l)||!l.length){say('مالقيتش منتجات جديدة تنفع دلوقتي (كلهم إما مستوردين أو اتقترحوا قبل كده أو مخزونهم قليل).');return}
  sgStart(l,'لقيتلك <b>'+l.length+'</b> منتج من أحسن اللي في صفقة:')});
+/* ---------- Supplier order forwarding (generic layer; Safka adapter) ---------- */
+const SUPST={ready:'جاهز (مش مبعوت)',sent:'اتبعت ✅',blocked:'متوقف ⚠️',skipped:'مش هيتبعت (فيه منتجات من برا الموردين)',failed:'فشل ❌',unknown:'مش متأكد ⚠️ (راجع داشبورد المورد قبل إعادة الإرسال)',draft:'مسودة'};
+const SUPERR=k=>{k=String(k||'');if(/^gov_unserved/.test(k))return 'المحافظة غير مخدومة عند المورد';if(/^option_unclear/.test(k))return 'مش عارف أحدد النوع المطلوب، ابعته يدوي';if(k==='loss')return 'الطلب هيطلع بخسارة (السعر أقل من التكلفة + الشحن)';if(k==='mixed_order')return 'الطلب فيه منتجات من برا المورد';if(k==='not_enough_stock')return 'المخزون عند المورد مش كفاية';if(/^product_/.test(k))return 'المنتج متوقف أو مش موجود عند المورد';return k};
+function supCalc(c){return c?'شحن المورد '+money(c.ship)+' · تكلفة '+money(c.cost)+' · إجمالي الطلب '+money(c.total)+' · <b>عمولتك '+money(c.commission)+'</b>'+(c.aff_comm?' (بعد عمولة المسوق '+money(c.profit_after_aff)+')':''):''}
+H.unshift(async(o,n)=>{if(!/(صفق|سافكا|safka|مورد)/.test(n))return false;
+ const mode=/(فعل|شغل|وقف|اقفل|الغ|ايقاف|اطفي)/.test(n)&&/(ارسال|ابعت|بعت|تحويل|الطلبات)/.test(n);
+ if(mode){const off=/(وقف|اقفل|الغ|ايقاف|اطفي)/.test(n);const to=off?'off':(/(تلقائي|اوتوماتيك|اتوماتيك|لوحده)/.test(n)?'auto':'manual');
+  const lab={off:'إيقاف إرسال الطلبات للمورد',manual:'إرسال الطلبات للمورد <b>بموافقتك على كل طلب</b>',auto:'إرسال الطلبات للمورد <b>تلقائي</b> (بعد 10 دقايق من وصول الطلب، ومن غير ما تضغط). ده بيبعت طلبات حقيقية وبيتحاسب عليها'};
+  return ask('هتغيّر الإعداد إلى: '+lab[to]+'؟',async()=>{const r=await rpc('sup_set_mode',{p:to});say('✅ الوضع الحالي: <b>'+({off:'متوقف',manual:'يدوي',auto:'تلقائي'}[r.mode])+'</b>')},'✅ أيوه')}
+ const m=n.match(/(?:طلب|اوردر)\D{0,6}(\d{1,7})/);
+ if(m&&/(جهز|حضر|شوف|راجع|معاينه|تجربه)/.test(n)){const r=await rpc('sup_forward',{p_order:+m[1],p_send:false});
+  if(r.none){say('الطلب ده مفيهوش منتجات من مورد.');return}
+  if(r.err){say('⚠️ طلب '+m[1]+': '+esc(SUPERR(r.err)));return}
+  say('✅ طلب '+m[1]+' جاهز للإرسال لصفقة (لسه ما اتبعتش).<br>'+supCalc(r.calc)+'<br><small>لو عايز تبعته قول "ابعت الطلب '+m[1]+' لصفقة".</small>');return}
+ if(m&&/(ابعت|بعت|ارسل|حول|حوّل)/.test(n)){const id=+m[1];const p=await rpc('sup_forward',{p_order:id,p_send:false});
+  if(p.none){say('الطلب ده مفيهوش منتجات من مورد.');return}
+  if(p.already){say('الطلب '+id+' اتبعت قبل كده ('+esc(p.ext_serial||p.state)+'). مش هبعته تاني.');return}
+  if(p.err){say('⚠️ طلب '+id+': '+esc(SUPERR(p.err)));return}
+  return ask('أبعت طلب <b>'+id+'</b> لصفقة دلوقتي؟ ده <b>طلب حقيقي</b> هيتشحن للعميل.<br>'+supCalc(p.calc),async()=>{const r=await rpc('sup_forward',{p_order:id,p_send:true});
+   if(r.err==='forwarding_off'){say('الإرسال متوقف. قول "فعّل إرسال الطلبات لصفقة" الأول.');return}
+   if(r.state==='sent')say('✅ اتبعت لصفقة. رقم الطلب عندهم: <b>'+esc(r.ext_serial||'')+'</b>');else if(r.state==='unknown')say('⚠️ مش متأكد إن الطلب وصل. <b>متبعتوش تاني</b>، راجع داشبورد صفقة الأول.');else say('❌ صفقة رفضت الطلب ('+esc(r.err||'')+'). مفيش تغيير عندهم.')},'✅ ابعته')}
+ if(/(حال|وضع|اخر|ايه|حاله)/.test(n)&&/(طلب|ارسال|مورد)/.test(n)){const r=await rpc('sup_status');
+  say('وضع إرسال الطلبات للموردين: <b>'+({off:'متوقف',manual:'يدوي',auto:'تلقائي'}[r.mode]||r.mode)+'</b> · الموردين: '+(r.suppliers||[]).map(s=>esc(s.name)).join('، ')+(r.orders&&r.orders.length?'<br>'+r.orders.map(x=>'طلب '+x.order_id+' → '+(SUPST[x.state]||x.state)+(x.serial?' ('+esc(x.serial)+')':'')+(x.error?' · '+esc(SUPERR(x.error)):'')).join('<br>'):'<br>لسه مفيش طلبات اتجهزت.'));return}
+ return false});
 H.push(async(o,n)=>{if(!has(n,/^(تراجع|رجع اخر|ارجع في اخر|الغي اخر|undo)/))return false;await doUndo()});
 H.push(async(o,n)=>{if(!has(n,/(ضيف|اضف|اضيف|اضافه|انشي|انشئ|اعمل|سجل|نزل|اضافة|عايز اضيف|عاوز اضيف|اضافة)\s*(لي|لى)?\s*(منتج|صنف|حاجه جديده)|منتج جديد/))return false;await startProd(o,n)});
 /* stock reports */
