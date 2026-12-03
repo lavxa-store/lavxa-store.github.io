@@ -71,9 +71,8 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{fon
 .tile span{font-size:38px;animation:fl 3.5s ease-in-out infinite}.tile:hover{transform:translateY(-8px) rotate(-2deg) scale(1.04)}
 .t0{background-image:linear-gradient(135deg,var(--r),#7a0010,var(--r))}.t1{background-image:linear-gradient(135deg,#111,#444,#111)}.t2{background-image:linear-gradient(135deg,#ff3b4f,#b0001a,#ff3b4f)}.t3{background-image:linear-gradient(135deg,#2b2b2e,var(--r),#2b2b2e)}
 @keyframes gr{50%{background-position:100% 50%}}
-.row{overflow:hidden;scroll-snap-type:none;padding:6px 0 18px}.row .trk{display:flex;gap:14px;width:max-content}.row .card{flex:0 0 190px}
-.row.auto .trk{animation:scrollx 40s linear infinite}.row.auto.rev .trk{animation-direction:reverse}.row.auto.slow .trk{animation-duration:60s}
-.row:hover .trk{animation-play-state:paused}
+.row{overflow-x:auto;scroll-snap-type:none;padding:6px 0 18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.row .trk{display:flex;gap:14px;width:max-content}.row .card{flex:0 0 190px}
+.row.auto{touch-action:pan-x pan-y;cursor:grab}.row.auto.grabbing{cursor:grabbing}.row.auto .trk{transform:none}
 @keyframes scrollx{to{transform:translateX(50%)}}
 .row:not(.auto){overflow-x:auto}
 .js .stag .card{opacity:0;animation:pop .7s cubic-bezier(.2,1.3,.4,1) forwards}.stag .card:nth-child(n){animation-delay:calc(var(--i,0)*80ms)}
@@ -275,7 +274,7 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{fon
 /* v7 smooth latest-offers motion: compositor-only transforms, no left/paint animation */
 .offers .im::after{display:none!important;animation:none!important}
 .offers .card{transition:none;contain:layout paint;backface-visibility:hidden}
-.offers .row .trk{will-change:transform;transform:translate3d(0,0,0);animation-duration:34s}
+.offers .row .trk{will-change:contents}
 .offers .card img{transform:translate3d(0,0,0) scale(1.28);animation:im-o2 4.2s ease-in-out infinite alternate;will-change:transform;backface-visibility:hidden}
 .offers .card:nth-child(3n+2) img{animation-delay:-1.4s}.offers .card:nth-child(3n) img{animation-delay:-2.8s}
 .offers .card:nth-child(even) img{animation-name:im-o3}
@@ -421,3 +420,15 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .th-digi .dst.s1{width:120px;height:120px;top:-30px;inset-inline-start:8%}
 .th-digi .dst.s2{width:80px;height:80px;bottom:-20px;inset-inline-end:12%;animation-delay:1s}
 .th-digi .dst.s3{width:60px;height:60px;top:40%;inset-inline-end:40%;animation-delay:2s}
+
+/* richer digital motion */
+.dtop{animation:dgrad 8s ease infinite,dpop .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes dpop{from{transform:translateY(-14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.dtl{overflow:hidden;background-size:160% 160%;animation:dgrad2 7s ease infinite}
+@keyframes dgrad2{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+.dtl::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(100deg,transparent,#ffffff2e,transparent);transform:skewX(-20deg);animation:sh 4.5s infinite;pointer-events:none}
+.dtl:nth-child(2)::after{animation-delay:1.1s}.dtl:nth-child(3)::after{animation-delay:2.2s}.dtl:nth-child(4)::after{animation-delay:3.3s}
+.dgb{animation:dpulse 2.2s ease-in-out infinite}
+.dhero .dic i{filter:drop-shadow(0 8px 14px #0005)}
+.im img{transition:transform .5s ease}
+.card:hover .im img{transform:scale(1.06)}
