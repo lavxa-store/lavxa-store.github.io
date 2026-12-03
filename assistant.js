@@ -131,7 +131,7 @@ async function sgPend(auto){const l=await rpc('safka_sugg_list');if(!Array.isArr
 async function sgBadge(){const n=await sgPend(false);const t=document.querySelector('.tab[data-t=x]');if(t&&n)t.textContent='🤖 المساعد 🔥'+n}
 /* ---------- Daily featured digital proposal ---------- */
 async function ppPend(){try{const l=await api('/rest/v1/proposals?status=eq.pending&order=created_at.desc&limit=1');return l&&l[0]||null}catch(e){return null}}
-const PPK={dbook:'كتب رقمية',dexcel:'ملفات إكسيل',dword:'قوالب وورد',dother:'رقميات أخرى'};
+const PPK=Object.fromEntries((window.DSEC||[]).map(s=>[s.k,s.n]));
 function ppCard(p){
  const disc=p.market_min?Math.max(0,Math.round((1-p.price/p.market_min)*100)):null;
  const src=(p.sources||[]).map(s=>'\u2022 <a href="'+esc(s.url||'')+'" target="_blank" rel="noopener" style="color:#1d4ed8">'+esc(s.title||s.url||'')+'</a>'+(s.price?' \u2014 '+money(s.price):'')).join('<br>');
@@ -140,10 +140,10 @@ function ppCard(p){
  +'<div style="margin-top:6px"><small>لو وافقت هيتحط لوحده في قسم: <b>'+esc(PPK[p.kind]||'رقميات أخرى')+'</b></small><br>ينزل المتجر ويتباع على طول؟ <b>مش هيظهر غير لو وافقت.</b></div>');
  btns([['\u2705 موافق - انشره',()=>run(()=>ppAccept(p))],['\u274C ارفضه',()=>run(()=>ppReject(p))]])}
 async function ppAccept(p){
- const d=JSON.parse(JSON.stringify(p.product_data||{}));const id=d.id||crypto.randomUUID();d.id=id;d.c=d.c||p.kind||'dother';
+ const d=JSON.parse(JSON.stringify(p.product_data||{}));const id=d.id||crypto.randomUUID();d.id=id;d.c=(PPK[p.kind]?p.kind:(PPK[d.c]?d.c:'dother'));
  await api('/rest/v1/products',{method:'POST',headers:UP,body:JSON.stringify({id,data:d,active:true,sort:0,stock:9999,updated_at:new Date().toISOString()})});
  await api('/rest/v1/proposals?id=eq.'+p.id,{method:'PATCH',body:JSON.stringify({status:'published',product_id:id})});
- await refresh();say('\u2705 اتنشر! <b>'+esc(p.name)+'</b> بقى ظاهر في المتجر في قسم المنتجات الرقمية بسعر '+money(p.price)+'. أول ما حد يشتري ويحوّل، التأكيد والتحميل بيحصلوا لوحدهم.')}
+ await refresh();say('\u2705 اتنشر! <b>'+esc(p.name)+'</b> بقى ظاهر في المتجر في قسم <b>'+esc(PPK[d.c]||'')+'</b> بسعر '+money(p.price)+'. أول ما حد يشتري ويحوّل، التأكيد والتحميل بيحصلوا لوحدهم.')}
 async function ppReject(p){await api('/rest/v1/proposals?id=eq.'+p.id,{method:'PATCH',body:JSON.stringify({status:'rejected'})});say('تمام، اترفض \u274C ومش هيظهر في المتجر خالص.')}
 async function ppShow(auto){const p=await ppPend();if(!p){if(!auto)say('مفيش منتج رقمي مقترح جديد لسه. أول ما يوصل اقتراح جديد هتلاقيه هنا.');return 0}if(auto)say('\u{1F31F} عندك <b>منتج رقمي مقترح</b> جديد مستني رأيك:');ppCard(p);return 1}
 async function ppBadge(){const p=await ppPend();const t=document.querySelector('.tab[data-t=x]');if(t&&p&&!/\u{1F31F}/u.test(t.textContent))t.textContent+=' \u{1F31F}'}
