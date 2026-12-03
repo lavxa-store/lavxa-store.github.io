@@ -432,3 +432,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .dhero .dic i{filter:drop-shadow(0 8px 14px #0005)}
 .im img{transition:transform .5s ease}
 .card:hover .im img{transform:scale(1.06)}
+.dco{position:fixed;inset:0;background:#000a;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
+.dcob{background:#fff;border-radius:22px;max-width:430px;width:100%;padding:22px;position:relative;max-height:90vh;overflow-y:auto}
+.dcx{position:absolute;top:12px;inset-inline-end:12px;background:#f1f5f9;border:0;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.pbox{background:#faf5ff;border:2px solid #e9d5ff;border-radius:16px;padding:14px;margin-top:10px}
+.ipn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px dashed #a855f7;border-radius:12px;padding:10px 14px;font-size:15px}
+.cpb{background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:800;cursor:pointer}
