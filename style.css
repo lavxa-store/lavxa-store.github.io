@@ -459,12 +459,6 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .dbn .dct{background:#fff;color:#e20f27;font-weight:800;padding:9px 18px;border-radius:999px;animation:dpulse 1.8s ease-in-out infinite;margin-top:4px}
 .dbn .dfl{position:absolute;inset:0;z-index:1;pointer-events:none}
 .dbn .dfl i{position:absolute;font-style:normal;font-size:46px;filter:drop-shadow(0 10px 16px #0006);animation:dbob 3.4s ease-in-out infinite}
-.dbn .dfl i:nth-child(1){left:6%;top:14%}
-.dbn .dfl i:nth-child(2){left:20%;top:52%;animation-delay:.5s;font-size:38px}
-.dbn .dfl i:nth-child(3){left:34%;top:12%;animation-delay:1s;font-size:34px}
-.dbn .dfl i:nth-child(4){left:9%;top:66%;animation-delay:1.5s;font-size:30px}
-.dbn .dfl i:nth-child(5){left:44%;top:46%;animation-delay:2s;font-size:32px}
-.dbn .dfl i:nth-child(6){left:28%;top:74%;animation-delay:2.5s;font-size:34px}
 @keyframes dbob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(8deg)}}
 .dbn .dmq{position:absolute;left:0;right:0;bottom:0;height:34px;background:#00000040;overflow:hidden;white-space:nowrap;z-index:2;display:flex;align-items:center}
 .dbn .dmq span{display:inline-block;flex:none;padding:0 18px;font-weight:800;font-size:13px;animation:dmq 14s linear infinite}
@@ -485,3 +479,17 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,
 .dcps{grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr))}
 .dcp{min-width:0}
 @media(max-width:640px){.dcps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.dbn .dfl i{position:absolute;left:0;top:var(--y);width:100%;font-style:normal;font-size:30px;line-height:1;text-align:start;filter:none;animation:dfa var(--s) linear infinite;animation-delay:var(--d);will-change:transform;opacity:.9}
+.dbn .dfl i.fb{direction:ltr;animation-name:dfb}
+.dbn .dfl i b{display:inline-block;font-weight:400;filter:drop-shadow(0 6px 8px #0005);animation:dbob 3.2s ease-in-out infinite;animation-delay:var(--bd)}
+@keyframes dfa{from{transform:translateX(8%)}to{transform:translateX(-100%)}}
+@keyframes dfb{from{transform:translateX(-8%)}to{transform:translateX(100%)}}
+.dbn .dfl i:nth-child(n){left:0}
+@media(max-width:640px){.dbn .dfl i{font-size:23px;opacity:.7}.dbn .dfl i b{animation:none}}
+@media(prefers-reduced-motion:reduce){.dbn .dfl i,.dbn .dfl i b{animation:none}}
+.dbn{min-height:215px}
+.dbn .dfl i{font-size:26px;opacity:.6}
+.dbn .dbt{text-shadow:0 2px 10px #0008}
+.dbn .dt2{text-shadow:0 1px 8px #000a}
+@media(max-width:640px){.dbn{min-height:250px}.dbn .dfl i{font-size:21px;opacity:.55}}
