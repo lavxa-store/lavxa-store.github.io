@@ -3,7 +3,7 @@ const IPN='mo.afsha@instapay',IPNLINK='https://ipn.eg/S/mo.afsha/instapay/2KRkgh
 const DACTS='<div class="acts"><button class="btn" id="dbuy" style="background:#e20f27">📥 اشتري وحمل فورًا</button></div>';
 const dg0=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
 let CATS=[['all','الكل'],['home','أدوات منزلية'],['acc','إكسسوارات وإلكترونيات'],['med','منتجات طبية ورياضية'],['kids','الأطفال'],['cars','السيارات'],['care','العناية والتجميل']];
-const DCATS=[['dbook','كتب رقمية','📚'],['dexcel','ملفات إكسيل','📊'],['dword','قوالب وورد','📄'],['dother','رقميات أخرى','✨']];
+const DCATS=(window.DSEC||[]).map(s=>[s.k,s.n,s.e,s.g]);
 const isDigi=p=>p&&p.c&&p.c[0]==='d';
 let P=[],cart=JSON.parse(localStorage.getItem('lv_cart')||'[]');
 const $=s=>document.querySelector(s),app=$('#app');
@@ -22,8 +22,10 @@ const BUN={2:420,3:580};
 const tierCost=(id,u,q)=>{const b=BUNS[id];if(!b)return u*q;const t={1:u};if(b[2])t[2]=b[2][0];if(b[3])t[3]=b[3][0];const dp=[0];for(let n=1;n<=q;n++){let m=Infinity;for(const k in t)if(n>=+k)m=Math.min(m,dp[n-+k]+t[k]);dp[n]=m}return dp[q]};
 const lineTotal=i=>tierCost(i.id,i.price,i.q);
 const FEAT='d72796a4-1e2f-464c-92d1-af3b0425a998';
+const mk=p=>{if(!isDigi(p)||!(+p.m>0))return null;const u=price(p),m=+p.m;if(m<=u)return null;return{m,sv:m-u,pc:Math.round((1-u/m)*100)}};
+const mkH=p=>{const k=mk(p);return k?`<s>${fmt(k.m)}</s><span class="msv">وفّرت ${fmt(k.sv)} (${k.pc}%)</span>`:''};
 function card(p){const off=p.s?Math.round((1-p.s/p.p)*100):0;
- return `<a class="card rv${p.id===FEAT?' fcard':''}" href="#/p/${p.id}">${p.id===FEAT?'<span class="star">⭐ المنتج المميز</span>':''}${off?`<span class="off">-${off}%</span>`:''}${isDigi(p)?'<span class="dgb">📥 تحميل فوري</span>':''}<span class="fv${favs.includes(p.id)?' on':''}" data-fv="${p.id}" role="button" aria-label="المفضلة"></span><div class="im"><img loading="lazy" src="${p.img[0]}" alt="${esc(p.n)}"></div>${p.out?'<span class="sold">نفدت الكمية</span>':''}${p.free&&!p.out?'<span class="fs">شحن مجاني</span>':''}<div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s>`:''}</div></div></a>`}
+ return `<a class="card rv${p.id===FEAT?' fcard':''}" href="#/p/${p.id}">${p.id===FEAT?'<span class="star">⭐ المنتج المميز</span>':''}${off?`<span class="off">-${off}%</span>`:''}${isDigi(p)?'<span class="dgb">📥 تحميل فوري</span>':''}<span class="fv${favs.includes(p.id)?' on':''}" data-fv="${p.id}" role="button" aria-label="المفضلة"></span><div class="im"><img loading="lazy" src="${p.img[0]}" alt="${esc(p.n)}"></div>${p.out?'<span class="sold">نفدت الكمية</span>':''}${p.free&&!p.out?'<span class="fs">شحن مجاني</span>':''}<div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s>`:''}${mkH(p)}</div></div></a>`}
 const STRIPS=new Set();let stripRaf=0;
 function stripWrap(r,half,rtl){let s=r.scrollLeft;if(rtl){if(s<=-half)r.scrollLeft=s+half;else if(s>0)r.scrollLeft=s-half}else{if(s>=half)r.scrollLeft=s-half;else if(s<0)r.scrollLeft=s+half}}
 function initStrips(){document.querySelectorAll('.row.auto').forEach(r=>{if(r._strip)return;
@@ -86,7 +88,7 @@ return `<section class="th th-bun"><div class="art" aria-hidden="true"><i class=
  const steps=['اختار منتجك','ابعت الطلب على واتساب','بنأكد معاك','استلم وعاين وادفع'].map((s,i)=>`<div class="stp rv"><em>${i+1}</em><span>${s}</span></div>`).join('<i class="lnk"></i>');
  const dgs=P.filter(isDigi);
  const digiTop=dgs.length?`<a class="dtop rv" href="#/d"><span class="dsh"></span><span class="dic"><i>📚</i><i>📊</i><i>📄</i></span><b>وصلت المنتجات الرقمية!</b><span class="dt2">كتب · ملفات إكسيل · قوالب وورد — تحميل فوري بعد تأكيد الدفع</span><span class="dct">اكتشفها الآن ←</span></a>`:'';
- const digiS=dgs.length?`<section class="th th-digi"><div class="art" aria-hidden="true"><i class="dst s1"></i><i class="dst s2"></i><i class="dst s3"></i></div><div class="sec"><div class="bn rv"><h2>📥 المنتجات الرقمية</h2><p>ادفع وحمل ملفك على طول — من غير شحن ولا استلام</p></div><div class="dtiles">${DCATS.map(([k,n,e])=>{const c=dgs.filter(p=>p.c===k).length;return c?`<a class="dtl dtl-${k} rv" href="#/c/${k}"><span class="de">${e}</span><b>${n}</b><em>${c} منتج</em></a>`:''}).join('')}</div>${row(dgs.slice(0,10),'auto')}</div></section>`:'';
+ const digiS=dgs.length?`<section class="th th-digi"><div class="art" aria-hidden="true"><i class="dst s1"></i><i class="dst s2"></i><i class="dst s3"></i></div><div class="sec"><div class="bn rv"><h2>📥 المنتجات الرقمية</h2><p>ادفع وحمل ملفك على طول — من غير شحن ولا استلام</p></div><div class="dtiles">${DCATS.map(([k,n,e,g])=>{const c=dgs.filter(p=>p.c===k).length;return c?`<a class="dtl dtl-${k} dtg${g||0} rv" href="#/c/${k}"><span class="de">${e}</span><b>${n}</b><em>${c} منتج</em></a>`:''}).join('')}</div>${row(dgs.slice(0,10),'auto')}</div></section>`:'';
  app.innerHTML=`${digiTop}<section class="hero"><div class="beam b1"></div><div class="beam b2"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid3d"></div><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><i class="pt p6"></i>${fl}
  <div class="word"><span>L</span><span>A</span><span>V</span><span>X</span><span>A</span></div><h1>${esc((SITE.hero&&SITE.hero.t)||'كل احتياجاتك في مكان واحد')}</h1><p>${esc((SITE.hero&&SITE.hero.s)||'أسعار مميزة · دفع عند الاستلام · معاينة قبل الاستلام')}</p><a class="btn" href="#/c/all">تسوق الآن</a></section>
  ${SITE.banner&&SITE.banner.img?`<a class="sbn" href="${esc(SITE.banner.link||'#/c/all')}"><img src="${esc(SITE.banner.img)}" alt="${esc(SITE.banner.alt||'عرض')}"></a>`:''}${featS}${promos}
@@ -109,7 +111,7 @@ function product(id){const p=P.find(x=>x.id===id);if(!p){location.hash='#/';retu
  const off=p.s?Math.round((1-p.s/p.p)*100):0;document.title=p.n+' | لافكسا';
  const rel=P.filter(x=>x.c===p.c&&x.id!==p.id).slice(0,10);const relH=rel.length?`<section class="sec relw"><h2>منتجات مشابهة</h2><div class="row"><div class="trk">${rel.map(card).join('').split('card rv').join('card')}</div></div></section>`:'';
  const render=()=>{const rel=relH;app.innerHTML=`<div class="pg"><div class="gal"><div class="main"><img id="mi" src="${cur}" alt=""></div><div class="thumbs">${p.img.map(i=>`<img src="${i}" alt="صورة المنتج" class="${i===cur?'on':''}" data-i="${i}">`).join('')}</div></div>
- <div><h1>${esc(p.n)} <span class="fv pf${favs.includes(p.id)?' on':''}" data-fv="${p.id}" role="button" aria-label="المفضلة"></span></h1><div class="pr" style="margin:10px 0"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s><span class="off" style="position:static">-${off}%</span>`:''}</div>
+ <div><h1>${esc(p.n)} <span class="fv pf${favs.includes(p.id)?' on':''}" data-fv="${p.id}" role="button" aria-label="المفضلة"></span></h1><div class="pr" style="margin:10px 0"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s><span class="off" style="position:static">-${off}%</span>`:''}${mkH(p)}</div>
  ${p.desc?`<p class="pdesc">${esc(p.desc)}</p>`:''}${isDigi(p)?'':p.o.map((o,i)=>`<div class="opt"><h4>${esc(o.name)}</h4><div class="chips">${o.values.map((v,j)=>`<button data-o="${i}" data-v="${j}" class="${sel[i]===j?'on':''}">${esc(v)}</button>`).join('')}</div></div>`).join('')}
  ${isDigi(p)?'':`<div class="opt"><h4>الكمية</h4><div class="qty"><button id="mn">−</button><b id="qn">${qty}</b><button id="pl">+</button></div></div>`}
  ${p.out?'<div class="acts"><button class="btn soldb" disabled>نفدت الكمية حاليا</button></div><p class="small" style="margin-top:8px">المنتج غير متاح دلوقتي. تصفح منتجات مشابهة تحت.</p>':(isDigi(p)?DACTS:'<div class="acts"><button class="btn" id="add">أضف إلى السلة 🛒</button><button class="btn2" id="buy">اطلب الآن</button></div>')}
@@ -181,8 +183,8 @@ $('#cartBtn').onclick=openCart;$('#closeD').onclick=()=>$('#drawer').classList.r
 let st;$('#q').oninput=e=>{clearTimeout(st);st=setTimeout(()=>{const v=e.target.value.trim();location.hash=v?'#/s/'+encodeURIComponent(v):'#/'},250)};
 function digiPage(){catsBar('none');document.title='المنتجات الرقمية | لافكسا';
  const dgs=P.filter(isDigi);
- const subs=DCATS.map(([k,n,e])=>{const l=dgs.filter(p=>p.c===k);if(!l.length)return '';return `<a class="dtl dtl-${k} rv" href="#/c/${k}"><span class="de">${e}</span><b>${n}</b><em>${l.length} منتج</em></a>`}).join('');
- const rows=DCATS.map(([k,n,e])=>{const l=dgs.filter(p=>p.c===k);if(!l.length)return '';return `<section class="sec"><h2 class="rv">${e} ${n}</h2><div class="grid stag">${l.slice(0,12).map(card).join('')}</div></section>`}).join('');
+ const subs=DCATS.map(([k,n,e,g])=>{const l=dgs.filter(p=>p.c===k);if(!l.length)return '';return `<a class="dtl dtl-${k} dtg${g||0} rv" href="#/c/${k}"><span class="de">${e}</span><b>${n}</b><em>${l.length} منتج</em></a>`}).join('');
+ const rows=(window.DGRP||[]).map((gn,gi)=>{const secs=DCATS.filter(c=>(c[3]||0)===gi).map(([k,n,e])=>{const l=dgs.filter(p=>p.c===k);if(!l.length)return '';return `<section class="sec"><h2 class="rv">${e} ${n}</h2><div class="grid stag">${l.slice(0,12).map(card).join('')}</div></section>`}).join('');return secs?`<h3 class="dgh">${gn}</h3>${secs}`:''}).join('');
  app.innerHTML=`<section class="dhero"><span class="dsh"></span><span class="dic"><i>📚</i><i>📊</i><i>📄</i><i>⬇️</i></span><h1>المنتجات الرقمية</h1><p>ادفع وحمل ملفك على طول — من غير شحن ولا انتظار</p></section><section class="sec"><div class="dtiles">${subs}</div></section>${rows}`;
  reveal();scrollTo(0,0)}
 function route(){const h=location.hash.replace('#/','').split('/');SORT='def';FFREE=FSALE=false;document.body.classList.toggle('onp',h[0]==='p');document.title='لافكسا | LAVXA';
