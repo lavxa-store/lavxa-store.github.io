@@ -129,6 +129,25 @@ async function sgAdd(){const s=ctx.sg;if(!s)return;if(!s.cat){say('يتحط في
 async function sgSkip(){const s=ctx.sg;if(!s)return;await rpc('safka_sugg_mark',{p_id:s.x.id,p_status:'skipped'});say('تمام، اتخطّى.');sgNext()}
 async function sgPend(auto){const l=await rpc('safka_sugg_list');if(!Array.isArray(l)||!l.length)return 0;if(auto&&!ctx.sg)sgStart(l,'🔥 عندي <b>'+l.length+'</b> اقتراح منتج جديد من صفقة ليك:');return l.length}
 async function sgBadge(){const n=await sgPend(false);const t=document.querySelector('.tab[data-t=x]');if(t&&n)t.textContent='🤖 المساعد 🔥'+n}
+/* ---------- Daily featured digital proposal ---------- */
+async function ppPend(){try{const l=await api('/rest/v1/proposals?status=eq.pending&order=created_at.desc&limit=1');return l&&l[0]||null}catch(e){return null}}
+const PPK={dbook:'كتب رقمية',dexcel:'ملفات إكسيل',dword:'قوالب وورد',dother:'رقميات أخرى'};
+function ppCard(p){
+ const disc=p.market_min?Math.max(0,Math.round((1-p.price/p.market_min)*100)):null;
+ const src=(p.sources||[]).map(s=>'\u2022 <a href="'+esc(s.url||'')+'" target="_blank" rel="noopener" style="color:#1d4ed8">'+esc(s.title||s.url||'')+'</a>'+(s.price?' \u2014 '+money(s.price):'')).join('<br>');
+ add('bot','<b>\u{1F31F} منتج اليوم الرقمي</b><div style="display:flex;gap:10px;align-items:center;margin-top:8px">'+(p.preview&&p.preview[0]?'<img src="'+esc(p.preview[0])+'" style="width:120px;height:120px;object-fit:cover;border-radius:12px">':'')+'<div><b>'+esc(p.name)+'</b><br><small>'+esc(p.description||'')+'</small></div></div>'
+ +'<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px">سعرنا: <b style="color:#e20f27">'+money(p.price)+'</b>'+(p.market_min?(' \u00B7 السوق بره: '+money(p.market_min)+(p.market_max&&+p.market_max>+p.market_min?' - '+money(p.market_max):'')):'')+(disc?(' \u00B7 <b style="color:#1a7f37">أرخص بحوالي '+disc+'%</b>'):'')+(p.market_note?'<br><small>'+esc(p.market_note)+'</small>':'')+(src?'<br><small>المصادر (أسعار حقيقية من بره):<br>'+src+'</small>':'')+'</div>'
+ +'<div style="margin-top:6px"><small>لو وافقت هيتحط لوحده في قسم: <b>'+esc(PPK[p.kind]||'رقميات أخرى')+'</b></small><br>ينزل المتجر ويتباع على طول؟ <b>مش هيظهر غير لو وافقت.</b></div>');
+ btns([['\u2705 موافق - انشره',()=>run(()=>ppAccept(p))],['\u274C ارفضه',()=>run(()=>ppReject(p))]])}
+async function ppAccept(p){
+ const d=JSON.parse(JSON.stringify(p.product_data||{}));const id=d.id||crypto.randomUUID();d.id=id;d.c=d.c||p.kind||'dother';
+ await api('/rest/v1/products',{method:'POST',headers:UP,body:JSON.stringify({id,data:d,active:true,sort:0,stock:9999,updated_at:new Date().toISOString()})});
+ await api('/rest/v1/proposals?id=eq.'+p.id,{method:'PATCH',body:JSON.stringify({status:'published',product_id:id})});
+ await refresh();say('\u2705 اتنشر! <b>'+esc(p.name)+'</b> بقى ظاهر في المتجر في قسم المنتجات الرقمية بسعر '+money(p.price)+'. أول ما حد يشتري ويحوّل، التأكيد والتحميل بيحصلوا لوحدهم.')}
+async function ppReject(p){await api('/rest/v1/proposals?id=eq.'+p.id,{method:'PATCH',body:JSON.stringify({status:'rejected'})});say('تمام، اترفض \u274C ومش هيظهر في المتجر خالص.')}
+async function ppShow(auto){const p=await ppPend();if(!p){if(!auto)say('مفيش منتج رقمي مقترح جديد لسه. أول ما يوصل اقتراح جديد هتلاقيه هنا.');return 0}if(auto)say('\u{1F31F} عندك <b>منتج رقمي مقترح</b> جديد مستني رأيك:');ppCard(p);return 1}
+async function ppBadge(){const p=await ppPend();const t=document.querySelector('.tab[data-t=x]');if(t&&p&&!/\u{1F31F}/u.test(t.textContent))t.textContent+=' \u{1F31F}'}
+H.unshift(async(o,n)=>{if(!/(منتج اليوم|اقتراح اليوم|المنتج المقترح|اقتراح رقمي|منتج رقمي مقترح)/.test(n))return false;await ppShow(false)});
 H.unshift(async(o,n)=>{if(ctx.sg){const s=ctx.sg;
   if(s.askMargin){const x=n.match(/^\D{0,12}(\d+(?:\.\d+)?)\D{0,12}$/);if(x){s.margin=+x[1];s.askMargin=false;sgCard();return}if(/^(لا|الغ|خلاص)/.test(n)){s.askMargin=false;sgCard();return}return false}
   if(/^(موافق|موافقه|ايوه|ايوا|اه|اها|اضفه|اضفها|ضيفه|ضيفها|ضيف|اضف|تمام|اوكي|اوك|ok|yes|y|يلا)(\s|$)/.test(n)){await sgAdd();return}
@@ -357,17 +376,17 @@ function build(){
   const tab=document.createElement('button');tab.className='tab';tab.dataset.t='x';tab.textContent='🤖 المساعد';const tp=document.querySelector('.top');tp.insertBefore(tab,tp.querySelector('.tab'));
   const v=document.createElement('div');v.id='vx';v.style.display='none';v.innerHTML='<div class="achat"><div class="chips2" id="ach"></div><div class="abox" id="abox"></div><div class="arow2"><button id="aat" title="صور">📎</button><button id="amic" title="صوت">🎤</button><textarea id="ain" rows="1" placeholder="اكتب أو قول اللي عايزه..."></textarea><button id="asd">➤</button></div><input type="file" id="afl" accept="image/*" multiple style="display:none"></div>';document.querySelector('.wrap').appendChild(v);
   box=v.querySelector('#abox');inp=v.querySelector('#ain');
-  const show=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));['p','o','s','c','a'].forEach(k=>{const e=document.getElementById('v'+k);if(e)e.style.display='none'});v.style.display='';if(!box.children.length){welcome();run(()=>sgPend(true))}};
+  const show=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));['p','o','s','c','a'].forEach(k=>{const e=document.getElementById('v'+k);if(e)e.style.display='none'});v.style.display='';if(!box.children.length){welcome();run(async()=>{await sgPend(true);await ppShow(true)})}};
   tab.onclick=show;document.querySelectorAll('.tab').forEach(t=>{if(t!==tab)t.addEventListener('click',()=>{v.style.display='none'})});
   const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';inp.style.height='';handle(t)};
   v.querySelector('#asd').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px'};
   v.querySelector('#aat').onclick=()=>v.querySelector('#afl').click();v.querySelector('#afl').onchange=e=>{run(()=>onFiles(e.target.files));e.target.value=''};
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=v.querySelector('#amic');if(!SR)mic.style.display='none';else{let rec=null;mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ar-EG';rec.interimResults=false;rec.onresult=e=>{inp.value=(inp.value+' '+e.results[0][0].transcript).trim()};rec.onend=()=>{rec=null;mic.style.background='#eee';if(inp.value.trim())send()};mic.style.background='#e20f27';rec.start()}}
-  const chips=[['➕ منتج جديد','ضيف منتج'],['🔗 استورد من صفقة','ابحث في صفقة'],['📦 مخزون قليل','مخزون قليل'],['🆕 الطلبات الجديدة','الطلبات الجديدة'],['💰 مبيعات الأسبوع','مبيعات الأسبوع'],['🤝 المسوقين','المسوقين'],['❓ مساعدة','مساعدة'],['↩️ تراجع','تراجع']];
+  const chips=[['🌟 منتج اليوم','منتج اليوم'],['➕ منتج جديد','ضيف منتج'],['🔗 استورد من صفقة','ابحث في صفقة'],['📦 مخزون قليل','مخزون قليل'],['🆕 الطلبات الجديدة','الطلبات الجديدة'],['💰 مبيعات الأسبوع','مبيعات الأسبوع'],['🤝 المسوقين','المسوقين'],['❓ مساعدة','مساعدة'],['↩️ تراجع','تراجع']];
   const ch=v.querySelector('#ach');chips.forEach(([t,c])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>handle(c);ch.appendChild(b)})}
 function welcome(){say('أهلًا يا محمد 👋 أنا مساعد لافكسا. قولي اللي عايزه بكلامك العادي (كتابة أو بالصوت 🎤) وأنا أنفذه: منتجات، أسعار، مخزون، خصومات، كوبونات، أقسام، طلبات، مسوقين، شكل المتجر. أي حاجة هتتمسح أو تتغير على كذا منتج بسألك الأول، وتقدر تقول "تراجع" في أي وقت.<br><small>للصور: دوس 📎 وارفعها وبعدين قولي تعمل بيها إيه.</small>')}
 const wait=setInterval(()=>{if(document.querySelector('.top')&&document.querySelector('.wrap')&&typeof api==='function'){clearInterval(wait);build();const sv=window.start;}},200);
 /* load config after login */
-const w2=setInterval(()=>{try{if(typeof T!=='undefined'&&T&&box){clearInterval(w2);loadCfg();run(sgBadge)}}catch(e){}},700);
+const w2=setInterval(()=>{try{if(typeof T!=='undefined'&&T&&box){clearInterval(w2);loadCfg();run(sgBadge);run(ppBadge)}}catch(e){}},700);
 window.__lvAssist={nz,findProds,parseProd,matchCat,handle,H,setBox:b=>{box=b}};
 })();
