@@ -1,6 +1,6 @@
 const WA='201515353615';
 const IPN='mo.afsha@instapay',IPNLINK='https://ipn.eg/S/mo.afsha/instapay/2KRkgh';
-const DACTS='<div class="acts"><button class="btn" id="dbuy" style="background:#7c3aed">📥 اشتري وحمل فورًا</button></div>';
+const DACTS='<div class="acts"><button class="btn" id="dbuy" style="background:#e20f27">📥 اشتري وحمل فورًا</button></div>';
 const dg0=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
 let CATS=[['all','الكل'],['home','أدوات منزلية'],['acc','إكسسوارات وإلكترونيات'],['med','منتجات طبية ورياضية'],['kids','الأطفال'],['cars','السيارات'],['care','العناية والتجميل']];
 const DCATS=[['dbook','كتب رقمية','📚'],['dexcel','ملفات إكسيل','📊'],['dword','قوالب وورد','📄'],['dother','رقميات أخرى','✨']];
@@ -122,8 +122,8 @@ function product(id){const p=P.find(x=>x.id===id);if(!p){location.hash='#/';retu
  render();reveal();scrollTo(0,0)}
 function digiPay(p){const old=document.querySelector('.dco');if(old)old.remove();
  const ov=document.createElement('div');ov.className='dco';ov.innerHTML=`<div class="dcob"><button class="dcx" aria-label="إغلاق">✕</button><div id="dc1">
- <h3 style="margin:0 0 4px">📥 ${esc(p.n)}</h3><div style="font-size:22px;font-weight:900;color:#7c3aed;margin-bottom:12px">${fmt(price(p))}</div>
- <form id="dpf" class="form" autocomplete="off"><input id="dn" placeholder="الاسم" maxlength="80"><input id="dp" inputmode="numeric" placeholder="رقم الموبايل (11 رقم يبدأ بـ 01)" maxlength="14"><button class="btn" id="dps" style="background:#7c3aed">متابعة للدفع ←</button></form></div></div>`;
+ <h3 style="margin:0 0 4px">📥 ${esc(p.n)}</h3><div style="font-size:22px;font-weight:900;color:#e20f27;margin-bottom:12px">${fmt(price(p))}</div>
+ <form id="dpf" class="form" autocomplete="off"><input id="dn" placeholder="الاسم" maxlength="80"><input id="dp" inputmode="numeric" placeholder="رقم الموبايل (11 رقم يبدأ بـ 01)" maxlength="14"><button class="btn" id="dps" style="background:#e20f27">متابعة للدفع ←</button></form></div></div>`;
  document.body.appendChild(ov);ov.querySelector('.dcx').onclick=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
  $('#dpf').onsubmit=async e=>{e.preventDefault();const nm=$('#dn').value.trim(),ph=dg0($('#dp').value);
   if(nm.length<2){toast('اكتب اسمك');return}
@@ -139,9 +139,9 @@ function payStep(ov,no,p,ph,amt){amt=amt||price(p);$('#dc1').innerHTML=`<div cla
  <h3 style="margin:0 0 6px">تم تجهيز طلبك ✅</h3>
  <div class="ono">رقم طلبك<b>LV-${no}</b></div>
  <div class="pbox">
-  <p style="margin:0 0 8px">حوّل <b style="color:#7c3aed;font-size:18px">${fmt(amt)}</b> بالضبط على انستاباي:</p>
+  <p style="margin:0 0 8px">حوّل <b style="color:#e20f27;font-size:18px">${fmt(amt)}</b> بالضبط على انستاباي:</p>
   <div class="ipn"><b dir="ltr">${IPN}</b><button class="cpb" id="cpipn">نسخ</button></div>
-  <a class="btn" style="background:#7c3aed;display:block;margin:10px 0" href="${IPNLINK}" target="_blank" rel="noopener">💳 الدفع من لينك انستاباي</a>
+  <a class="btn" style="background:#e20f27;display:block;margin:10px 0" href="${IPNLINK}" target="_blank" rel="noopener">💳 الدفع من لينك انستاباي</a>
   <p class="small" style="margin:0">⚡ الدفع بيتأكد تلقائيًا خلال دقيقة من وصول المبلغ — مش محتاج تبعت أي إثبات. مهم تحوّل المبلغ بالضبط بالقروش زي ما هو مكتوب.</p>
   <p class="small" style="margin:8px 0 0">الحالة: <b id="dpayst">بانتظار الدفع ⏳</b></p>
  </div></div>`;
@@ -149,7 +149,7 @@ function payStep(ov,no,p,ph,amt){amt=amt||price(p);$('#dc1').innerHTML=`<div cla
  let tries=0;const iv=setInterval(async()=>{tries++;if(tries>30){clearInterval(iv);return}
   try{const rr=await fetch(LV.url+'/rest/v1/rpc/track_order',{method:'POST',headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_no:no,p_phone:ph})});const jj=await rr.json();
   if(jj&&jj.found&&jj.pd){clearInterval(iv);digiPaidBox(document.getElementById('dc1'),no,ph)}}catch(e){}},20000)}
-function digiPaidBox(el,no,ph){if(!el)return;el.innerHTML=`<div class="pdone"><h3 style="margin:0 0 6px">تم تأكيد الدفع ✅</h3><div class="ono">طلب رقم<b>LV-${no}</b></div><button class="btn" id="ddl" style="background:#7c3aed;font-size:17px">⬇️ تحميل الملف</button><p class="small" style="margin-top:8px">الرابط شغال 10 دقايق — لو خلص، افتح صفحة تتبع الطلب واطلب رابط جديد.</p></div>`;const b=$('#ddl');if(b)b.onclick=()=>digiDownload(no,ph,b)}
+function digiPaidBox(el,no,ph){if(!el)return;el.innerHTML=`<div class="pdone"><h3 style="margin:0 0 6px">تم تأكيد الدفع ✅</h3><div class="ono">طلب رقم<b>LV-${no}</b></div><button class="btn" id="ddl" style="background:#e20f27;font-size:17px">⬇️ تحميل الملف</button><p class="small" style="margin-top:8px">الرابط شغال 10 دقايق — لو خلص، افتح صفحة تتبع الطلب واطلب رابط جديد.</p></div>`;const b=$('#ddl');if(b)b.onclick=()=>digiDownload(no,ph,b)}
 async function digiDownload(no,ph,btn){btn.disabled=true;btn.textContent='جاري تجهيز رابط التحميل...';
  try{const r=await fetch(LV.url+'/functions/v1/digital-download',{method:'POST',headers:{apikey:LV.key,Authorization:'Bearer '+LV.key,'Content-Type':'application/json'},body:JSON.stringify({no:no,phone:ph})});const j=await r.json();
   if(j&&j.url){window.open(j.url,'_blank');btn.disabled=false;btn.textContent='⬇️ تحميل الملف'}else{btn.disabled=false;btn.textContent=j&&j.error==='unpaid'?'الدفع لم يتأكد بعد ⏳':'حصلت مشكلة. جرّب تاني'}}catch(e){btn.disabled=false;btn.textContent='حصلت مشكلة. جرّب تاني'}}
@@ -201,7 +201,7 @@ function trackPage(pre){catsBar('none');document.title='تتبع طلبك | لا
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);const r=await fetch(LV.url+'/rest/v1/rpc/track_order',{method:'POST',signal:ac.signal,headers:{apikey:LV.key,'Content-Type':'application/json'},body:JSON.stringify({p_no:+n,p_phone:ph})});clearTimeout(tm);if(!r.ok)throw 0;const j=await r.json();
    if(!j.found){R.innerHTML=`<div class="tmsg">${j.locked?'محاولات كتير. جرّب تاني بعد ربع ساعة.':'مفيش طلب بالبيانات دي. اتأكد من رقم الطلب ورقم الموبايل وحاول تاني.'}</div>`}
    else if(j.k==='digital'){const fd=x=>x?new Date(x).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}):'';
-    R.innerHTML=`<div class="tcard"><div class="th"><b>طلب LV-${j.no}</b><small>${fd(j.created_at)}</small></div><div style="margin:8px 0">${(j.items||[]).map(i=>`<div>📥 ${esc(i.n)}</div>`).join('')}</div>`+(j.pd?`<div class="tmsg" style="background:#e8f9ee;color:#1e7e34">تم تأكيد الدفع ✅</div><button class="btn" id="ddl" style="background:#7c3aed;display:block;margin:12px 0;font-size:17px">⬇️ تحميل الملف</button>`:`<div class="tmsg" style="background:#fff8e1;color:#8a6d00">بانتظار تأكيد الدفع ⏳</div><div class="pbox" style="margin-top:10px"><p style="margin:0 0 8px">حوّل <b>${fmt(j.pa||j.total)}</b> بالضبط على انستاباي:</p><div class="ipn"><b dir="ltr">${IPN}</b><button class="cpb" id="cpipn2">نسخ</button></div><a class="btn" style="background:#7c3aed;display:block;margin:10px 0" href="${IPNLINK}" target="_blank" rel="noopener">💳 الدفع من لينك انستاباي</a><p class="small" style="margin:0">⚡ الدفع بيتأكد تلقائيًا خلال دقيقة من وصول المبلغ — مهم تحوّل المبلغ بالضبط بالقروش زي ما هو مكتوب.</p></div>`)+`</div>`;
+    R.innerHTML=`<div class="tcard"><div class="th"><b>طلب LV-${j.no}</b><small>${fd(j.created_at)}</small></div><div style="margin:8px 0">${(j.items||[]).map(i=>`<div>📥 ${esc(i.n)}</div>`).join('')}</div>`+(j.pd?`<div class="tmsg" style="background:#e8f9ee;color:#1e7e34">تم تأكيد الدفع ✅</div><button class="btn" id="ddl" style="background:#e20f27;display:block;margin:12px 0;font-size:17px">⬇️ تحميل الملف</button>`:`<div class="tmsg" style="background:#fff8e1;color:#8a6d00">بانتظار تأكيد الدفع ⏳</div><div class="pbox" style="margin-top:10px"><p style="margin:0 0 8px">حوّل <b>${fmt(j.pa||j.total)}</b> بالضبط على انستاباي:</p><div class="ipn"><b dir="ltr">${IPN}</b><button class="cpb" id="cpipn2">نسخ</button></div><a class="btn" style="background:#e20f27;display:block;margin:10px 0" href="${IPNLINK}" target="_blank" rel="noopener">💳 الدفع من لينك انستاباي</a><p class="small" style="margin:0">⚡ الدفع بيتأكد تلقائيًا خلال دقيقة من وصول المبلغ — مهم تحوّل المبلغ بالضبط بالقروش زي ما هو مكتوب.</p></div>`)+`</div>`;
     const c2=$('#cpipn2');if(c2)c2.onclick=()=>{try{navigator.clipboard.writeText(IPN)}catch(e){}c2.textContent='تم ✅'};
     const dl=$('#ddl');if(dl)dl.onclick=()=>digiDownload(j.no,ph,dl)}
    else{const at={};(j.log||[]).forEach(x=>at[x.s]=x.at);const fd=x=>x?new Date(x).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}):'';
