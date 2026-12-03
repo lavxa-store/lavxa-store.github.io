@@ -21,9 +21,29 @@ const lineTotal=i=>tierCost(i.id,i.price,i.q);
 const FEAT='d72796a4-1e2f-464c-92d1-af3b0425a998';
 function card(p){const off=p.s?Math.round((1-p.s/p.p)*100):0;
  return `<a class="card rv${p.id===FEAT?' fcard':''}" href="#/p/${p.id}">${p.id===FEAT?'<span class="star">⭐ المنتج المميز</span>':''}${off?`<span class="off">-${off}%</span>`:''}${isDigi(p)?'<span class="dgb">📥 تحميل فوري</span>':''}<span class="fv${favs.includes(p.id)?' on':''}" data-fv="${p.id}" role="button" aria-label="المفضلة"></span><div class="im"><img loading="lazy" src="${p.img[0]}" alt="${esc(p.n)}"></div>${p.out?'<span class="sold">نفدت الكمية</span>':''}${p.free&&!p.out?'<span class="fs">شحن مجاني</span>':''}<div class="in"><h3>${esc(p.n)}</h3><div class="pr"><b>${fmt(price(p))}</b>${p.s?`<s>${fmt(p.p)}</s>`:''}</div></div></a>`}
+const STRIPS=new Set();let stripRaf=0;
+function stripWrap(r,half,rtl){let s=r.scrollLeft;if(rtl){if(s<=-half)r.scrollLeft=s+half;else if(s>0)r.scrollLeft=s-half}else{if(s>=half)r.scrollLeft=s-half;else if(s<0)r.scrollLeft=s+half}}
+function initStrips(){document.querySelectorAll('.row.auto').forEach(r=>{if(r._strip)return;
+ const st=r._strip={dir:r.classList.contains('rev')?-1:1,pauseUntil:Date.now()+1200,dragging:false,moved:0};
+ STRIPS.add(r);
+ r.addEventListener('pointerdown',e=>{st.pauseUntil=Date.now()+3e4;if(e.pointerType==='mouse'){st.dragging=true;st.lx=e.clientX;st.moved=0;r.classList.add('grabbing');try{r.setPointerCapture(e.pointerId)}catch(x){}}});
+ r.addEventListener('pointermove',e=>{if(st.dragging){const dx=e.clientX-st.lx;st.lx=e.clientX;r.scrollLeft-=dx;st.moved+=Math.abs(dx)}});
+ const end=()=>{st.dragging=false;r.classList.remove('grabbing');st.pauseUntil=Date.now()+2500};
+ r.addEventListener('pointerup',end);r.addEventListener('pointercancel',end);
+ r.addEventListener('wheel',()=>{st.pauseUntil=Date.now()+2500},{passive:true});
+ r.addEventListener('touchstart',()=>{st.pauseUntil=Date.now()+3e4},{passive:true});
+ r.addEventListener('touchend',()=>{st.pauseUntil=Date.now()+2500},{passive:true});
+ r.addEventListener('click',e=>{if(st.moved>8){e.preventDefault();e.stopPropagation();st.moved=0}},true)});
+ if(!stripRaf){let last=performance.now();const tick=t=>{const dt=Math.min(50,t-last);last=t;
+  STRIPS.forEach(r=>{if(!document.contains(r)){STRIPS.delete(r);return}
+   const st=r._strip;if(!st)return;const trk=r.querySelector('.trk');if(!trk)return;const half=trk.scrollWidth/2;if(half<10)return;
+   const rtl=getComputedStyle(r).direction==='rtl';
+   if(Date.now()<st.pauseUntil){stripWrap(r,half,rtl);return}
+   r.scrollLeft+=st.dir*dt*0.05*(rtl?-1:1);stripWrap(r,half,rtl)});
+  stripRaf=requestAnimationFrame(tick)};stripRaf=requestAnimationFrame(tick)}}
 function reveal(){setTimeout(()=>document.querySelectorAll('.rv').forEach(e=>e.classList.add('in')),2500);if(!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));return}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
- document.querySelectorAll('.card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-6px)`});c.addEventListener('mouseleave',()=>c.style.transform='')})}
+ initStrips();document.querySelectorAll('.card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-6px)`});c.addEventListener('mouseleave',()=>c.style.transform='')})}
 
 /* site config (managed from the admin assistant) */
 let SITE={};try{SITE=JSON.parse(localStorage.getItem('lv_site')||'{}')}catch(e){}
