@@ -147,6 +147,29 @@ async function ppAccept(p){
 async function ppReject(p){await api('/rest/v1/proposals?id=eq.'+p.id,{method:'PATCH',body:JSON.stringify({status:'rejected'})});say('تمام، اترفض \u274C ومش هيظهر في المتجر خالص.')}
 async function ppShow(auto){const p=await ppPend();if(!p){if(!auto)say('مفيش منتج رقمي مقترح جديد لسه. أول ما يوصل اقتراح جديد هتلاقيه هنا.');return 0}if(auto)say('\u{1F31F} عندك <b>منتج رقمي مقترح</b> جديد مستني رأيك:');ppCard(p);return 1}
 async function ppBadge(){const p=await ppPend();const t=document.querySelector('.tab[data-t=x]');if(t&&p&&!/\u{1F31F}/u.test(t.textContent))t.textContent+=' \u{1F31F}'}
+/* ---------- Auto-published daily product note (remove / keep) ---------- */
+async function ppLastPub(){try{const l=await api('/rest/v1/proposals?status=eq.published&order=created_at.desc&limit=1');return l&&l[0]||null}catch(e){return null}}
+async function ppAutoNote(force){const p=await ppLastPub();if(!p||!p.product_id)return 0;
+ let seen='';try{seen=localStorage.getItem('pp_seen')||''}catch(e){}
+ if(!force&&seen===String(p.id))return 0;
+ const d=p.product_data||{};const sec=PPK[d.c]||PPK[p.kind]||'رقميات أخرى';
+ const live=await api('/rest/v1/products?select=id&id=eq.'+encodeURIComponent(p.product_id));if(!live||!live.length)return 0;
+ try{localStorage.setItem('pp_seen',String(p.id))}catch(e){}
+ ctx.ppLast=p;
+ add('bot','<b>\u{1F4E2} منتج اليوم اتنشر لوحده في المتجر</b><div style="display:flex;gap:10px;align-items:center;margin-top:8px">'+(p.preview&&p.preview[0]?'<img src="'+esc(p.preview[0])+'" style="width:120px;height:120px;object-fit:cover;border-radius:12px">':'')+'<div><b>'+esc(p.name)+'</b><br><small>'+esc(p.description||'')+'</small></div></div>'
+ +'<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px">القسم: <b>'+esc(sec)+'</b><br>سعرنا: <b style="color:#e20f27">'+money(p.price)+'</b>'+(d.p?(' \u00B7 السعر بره: <s>'+money(d.p)+'</s>'):'')+(p.market_note?'<br><small>'+esc(p.market_note)+'</small>':'')+'</div>'
+ +'<div style="margin-top:6px"><small>لو عايزه يتشال قولي <b>"شيله"</b> أو دوس الزر. لو سكت أو قلت <b>"سيبه"</b> بيفضل في المتجر.</small></div>');
+ btns([['\u{1F5D1} شيله من المتجر',()=>run(()=>ppRemove(p))],['\u{1F44D} سيبه',()=>run(()=>ppKeep(p))]]);return 1}
+async function ppRemove(p){p=p||ctx.ppLast;if(!p||!p.product_id){say('مفيش منتج منشور تلقائي أشيله دلوقتي.');return}
+ await api('/rest/v1/products?id=eq.'+encodeURIComponent(p.product_id),{method:'DELETE'});
+ await api('/rest/v1/proposals?id=eq.'+p.id,{method:'PATCH',body:JSON.stringify({status:'removed'})});
+ ctx.ppLast=null;await refresh();say('\u{1F5D1} تمام، شيلت <b>'+esc(p.name)+'</b> من المتجر. مش هيظهر للزباين تاني.')}
+async function ppKeep(p){ctx.ppLast=null;say('\u{1F44D} تمام، <b>'+esc((p||{}).name||'المنتج')+'</b> هيفضل في المتجر زي ما هو.')}
+H.unshift(async(o,n)=>{if(!ctx.ppLast)return false;
+ if(/^(ل?شيل|ل?امسح|ل?احذف|ازل|ازله|الغ|الغي|remove|delete)/.test(n)||/(شيل|امسح|احذف|ازل|الغ)(ه|ها|ي)?\s*(من المتجر|ده|دا|دي|المنتج)?$/.test(n)&&n.length<30){await ppRemove(ctx.ppLast);return}
+ if(/(سيب|سيبه|خليه|خليها|ابقيه|ابقي|تمام|ماشي|keep)/.test(n)&&n.length<30){await ppKeep(ctx.ppLast);return}
+ return false});
+H.unshift(async(o,n)=>{if(!/(اخر منتج اتنشر|منتج اتنشر لوحده|المنتج المنشور)/.test(n))return false;if(!await ppAutoNote(true))say('مفيش منتج منشور تلقائي لسه.')});
 H.unshift(async(o,n)=>{if(!/(منتج اليوم|اقتراح اليوم|المنتج المقترح|اقتراح رقمي|منتج رقمي مقترح)/.test(n))return false;await ppShow(false)});
 H.unshift(async(o,n)=>{if(ctx.sg){const s=ctx.sg;
   if(s.askMargin){const x=n.match(/^\D{0,12}(\d+(?:\.\d+)?)\D{0,12}$/);if(x){s.margin=+x[1];s.askMargin=false;sgCard();return}if(/^(لا|الغ|خلاص)/.test(n)){s.askMargin=false;sgCard();return}return false}
@@ -376,7 +399,7 @@ function build(){
   const tab=document.createElement('button');tab.className='tab';tab.dataset.t='x';tab.textContent='🤖 المساعد';const tp=document.querySelector('.top');tp.insertBefore(tab,tp.querySelector('.tab'));
   const v=document.createElement('div');v.id='vx';v.style.display='none';v.innerHTML='<div class="achat"><div class="chips2" id="ach"></div><div class="abox" id="abox"></div><div class="arow2"><button id="aat" title="صور">📎</button><button id="amic" title="صوت">🎤</button><textarea id="ain" rows="1" placeholder="اكتب أو قول اللي عايزه..."></textarea><button id="asd">➤</button></div><input type="file" id="afl" accept="image/*" multiple style="display:none"></div>';document.querySelector('.wrap').appendChild(v);
   box=v.querySelector('#abox');inp=v.querySelector('#ain');
-  const show=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));['p','o','s','c','a'].forEach(k=>{const e=document.getElementById('v'+k);if(e)e.style.display='none'});v.style.display='';if(!box.children.length){welcome();run(async()=>{await sgPend(true);await ppShow(true)})}};
+  const show=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));['p','o','s','c','a'].forEach(k=>{const e=document.getElementById('v'+k);if(e)e.style.display='none'});v.style.display='';if(!box.children.length){welcome();run(async()=>{await sgPend(true);await ppShow(true);await ppAutoNote(false)})}};
   tab.onclick=show;document.querySelectorAll('.tab').forEach(t=>{if(t!==tab)t.addEventListener('click',()=>{v.style.display='none'})});
   const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';inp.style.height='';handle(t)};
   v.querySelector('#asd').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px'};
